@@ -4,6 +4,7 @@ import type { Follower, FollowerFeedback } from './follow/types';
 import { WaitFollower } from './follow/wait';
 import { PlayAlongFollower } from './follow/playalong';
 import { FollowMeFollower } from './follow/followme';
+import { FlowFollower, FLOW_DEFAULTS } from './follow/flow';
 import { summarizeTake } from './judge/scoring';
 import type { NoteResult, ExtraNote, TakeResult } from './judge/types';
 import type { TimingPreset } from './settings';
@@ -170,6 +171,15 @@ export class PracticeSession {
         loop: this.config.loop,
       });
       this.setState('running');
+    } else if (mode === 'flow') {
+      this.follower = new FlowFollower(this.judged, {
+        tempo: new TempoMap(this.score.tempoMap, this.config.tempoFactor),
+        startBeat: start,
+        ...FLOW_DEFAULTS,
+        minConfidence: this.config.confidenceThreshold,
+      });
+      this.accompanimentBeat = -Infinity;
+      this.setState('running');
     } else if (mode === 'followme') {
       const tm = new TempoMap(this.score.tempoMap, this.config.tempoFactor);
       this.follower = new FollowMeFollower(this.judged, {
@@ -254,7 +264,7 @@ export class PracticeSession {
           this.onAdvance(fb.eventIndex);
           break;
         case 'done':
-          if (this.config.mode === 'wait' || this.config.mode === 'followme') queueMicrotask(() => this.finish());
+          if (this.config.mode === 'wait' || this.config.mode === 'followme' || this.config.mode === 'flow') queueMicrotask(() => this.finish());
           break;
         default:
           break;
@@ -265,7 +275,7 @@ export class PracticeSession {
 
   /** Wait / follow-me: accompaniment plays the other hand when an event is completed. */
   private onAdvance(index: number) {
-    if (!this.accompanimentNotes.length) return;
+    if (!this.accompanimentNotes.length || this.config.mode === 'flow') return;
     const f = this.follower as WaitFollower | FollowMeFollower | null;
     if (!f || !('moments' in f)) return;
     const prev = f.moments[index - 1];
@@ -286,6 +296,26 @@ export class PracticeSession {
       }
     }
     if (this.follower) this.dispatch(this.follower.tick(now).filter((x) => x.type !== 'done' || this.config.mode !== 'playalong'));
+    if (this.follower instanceof FlowFollower) this.flowAccompaniment(this.follower);
+  }
+
+  /** Beat up to which flowing-mode accompaniment has been played. */
+  private accompanimentBeat = -Infinity;
+
+  /**
+   * Flowing mode: the other hand plays as the music passes its notes, so it keeps the tempo while
+   * the learner keeps up and stops with the music when it waits.
+   */
+  private flowAccompaniment(f: FlowFollower) {
+    if (!this.accompanimentNotes.length) return;
+    const beat = f.beat;
+    if (beat <= this.accompanimentBeat) return;
+    const from = this.accompanimentBeat;
+    this.accompanimentBeat = beat;
+    const toPlay = this.accompanimentNotes.filter((n) => !n.tiedFromPrevious && n.startBeat > from && n.startBeat <= beat);
+    if (!toPlay.length) return;
+    const tm = new TempoMap(this.score.tempoMap, this.config.tempoFactor);
+    this.deps.playNow(toPlay.map((n) => ({ midi: n.midi, velocity: n.velocity, durationSec: Math.min(3, tm.durationSec(n.startBeat, n.durationBeats)) })));
   }
 
   /** Loop drill: decide the tempo for the next pass (called just before the wrap). */
@@ -350,7 +380,7 @@ export class PracticeSession {
   /** Learner skips the current wait-mode event. */
   skip(): void {
     const f = this.follower;
-    if (f instanceof WaitFollower) this.dispatch(f.skip(this.deps.now()));
+    if (f instanceof WaitFollower || f instanceof FlowFollower) this.dispatch(f.skip(this.deps.now()));
   }
 
   viewBeat(now: number): number {

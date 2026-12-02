@@ -13,7 +13,8 @@ Simply Piano and flowkey for piano ([how it compares](https://openkeys.live/alte
 
 ## What it does
 
-- **Practice modes**: *Listen*, *Wait* (the music waits for the right notes: the best way to learn), *Play along*
+- **Practice modes**: *Listen*, *Wait* (the music waits for the right notes: the best way to learn), *Flow* (the music keeps going and
+  stops at a missed note until you play it), *Play along*
   at 25–150 % tempo, *Follow me* (no fixed tempo: OpenKeys follows you, rubato and restarts included) and
   *Loop drill* (tempo rises 5 % after each clean pass). Hands separately or together; the app can play the other hand.
 - **Feedback**: notes coloured in place on the sheet music (with ✓ ← → ✕ ○ ? shapes, never colour alone), red

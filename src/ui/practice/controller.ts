@@ -104,7 +104,7 @@ class PracticeController {
       appAudioAllowed: !micMode || s.micAllowSpeakerPlayback || opts.mode === 'listen',
       metronome: s.metronome,
       subdivision: s.subdivision,
-      countInBars: opts.mode === 'wait' || opts.mode === 'followme' ? 0 : s.countInBars,
+      countInBars: opts.mode === 'wait' || opts.mode === 'followme' || opts.mode === 'flow' ? 0 : s.countInBars,
       chordWindow: s.chordWindowMs / 1000,
       confidenceThreshold: s.detector.confidenceThreshold,
       anyPitch: opts.anyPitch,
