@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KID_KEY_RANGE, kidStars, noteLetter, openingNotes, KID_SONG_IDS } from '../src/core/kid/kid';
 import { songById } from '../src/core/content/songs';
 import { builtInScore } from '../src/core/progress/library';
-import { ledgerSteps, makeSmoother, staffStep } from '../src/core/kid/staff';
+import { ledgerSteps, makeSmoother, noteShape, staffStep, stemUp } from '../src/core/kid/staff';
 import { backingNotes, chordPitchClasses, KID_BACKING, withBacking } from '../src/core/kid/backing';
 
 describe('kid mode helpers', () => {
@@ -82,6 +82,17 @@ describe('kid backing music', () => {
 });
 
 describe('kid staff view', () => {
+  it('writes each length as its note', () => {
+    expect(noteShape(4)).toEqual({ filled: false, stem: false, flags: 0, dotted: false }); // whole
+    expect(noteShape(3)).toEqual({ filled: false, stem: true, flags: 0, dotted: true }); // dotted half
+    expect(noteShape(2)).toEqual({ filled: false, stem: true, flags: 0, dotted: false }); // half
+    expect(noteShape(1.5)).toEqual({ filled: true, stem: true, flags: 0, dotted: true }); // dotted quarter
+    expect(noteShape(1)).toEqual({ filled: true, stem: true, flags: 0, dotted: false }); // quarter
+    expect(noteShape(0.5)).toEqual({ filled: true, stem: true, flags: 1, dotted: false }); // eighth
+    expect(noteShape(0.25)).toEqual({ filled: true, stem: true, flags: 2, dotted: false }); // sixteenth
+    expect(stemUp(0)).toBe(true); // E4 stem up
+    expect(stemUp(4)).toBe(false); // B4 stem down
+  });
   it('places keys on the treble staff', () => {
     expect(staffStep(64)).toBe(0); // E4 bottom line
     expect(staffStep(60)).toBe(-2); // middle C, first ledger line below

@@ -19,6 +19,29 @@ export function ledgerSteps(step: number): number[] {
   return out;
 }
 
+/** How a note of a given length is written: hollow or filled head, stem, flags and a dot. */
+export interface NoteShape {
+  filled: boolean;
+  stem: boolean;
+  flags: number;
+  dotted: boolean;
+}
+
+/** The written note for a length in beats (quarter notes), rounded down to the nearest common value. */
+export function noteShape(beats: number): NoteShape {
+  const e = 1e-6;
+  if (beats >= 4 - e) return { filled: false, stem: false, flags: 0, dotted: beats >= 6 - e };
+  if (beats >= 2 - e) return { filled: false, stem: true, flags: 0, dotted: beats >= 3 - e };
+  if (beats >= 1 - e) return { filled: true, stem: true, flags: 0, dotted: beats >= 1.5 - e };
+  if (beats >= 0.5 - e) return { filled: true, stem: true, flags: 1, dotted: beats >= 0.75 - e };
+  return { filled: true, stem: true, flags: 2, dotted: false };
+}
+
+/** Stems go up for notes below the middle line (B4) and down from it upward, as in printed music. */
+export function stemUp(step: number): boolean {
+  return step < 4;
+}
+
 /**
  * Smooths a clock that advances in steps (the audio clock updates every few milliseconds) into
  * steady movement: between steps it moves on at the last measured speed, never more than one step
