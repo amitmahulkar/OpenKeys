@@ -23,6 +23,8 @@ export interface TakeOptions {
   anyPitch?: boolean;
   /** Overrides the metronome setting for this take (kid mode listens without clicks). */
   metronome?: boolean;
+  /** Overrides the "app plays the other hand" setting (kid mode always plays its backing). */
+  accompaniment?: boolean;
   /** Overrides the count-in for this take (bars). */
   countInBars?: number;
   /** Flow mode: seconds of falling notes before the first note. */
@@ -106,7 +108,7 @@ class PracticeController {
       ramp: { enabled: opts.mode === 'loop', start: Math.min(0.6, opts.tempoFactor), step: 0.05, target: opts.tempoFactor },
       preset: s.timingPreset,
       source,
-      accompaniment: s.accompaniment,
+      accompaniment: opts.accompaniment ?? s.accompaniment,
       appAudioAllowed: !micMode || s.micAllowSpeakerPlayback || opts.mode === 'listen',
       metronome: opts.metronome ?? s.metronome,
       subdivision: s.subdivision,

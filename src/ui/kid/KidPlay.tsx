@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BuiltInSong } from '../../core/content/songs';
 import { builtInScore } from '../../core/progress/library';
 import { TempoMap } from '../../core/score/tempo';
+import { KID_BACKING, withBacking } from '../../core/kid/backing';
 import type { Score } from '../../core/types';
 import { kvGet, kvSet } from '../../core/progress/db';
 import { cheerFor, KID_KEY_RANGE, kidStars } from '../../core/kid/kid';
@@ -31,7 +32,8 @@ const RESTART_GUARD_MS = 2500;
 export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => void }) {
   const dark = useDark();
   const short = useMedia('(max-height: 620px)');
-  const score = useMemo(() => builtInScore(song, 'easy'), [song]);
+  // The melody with this project's backing part as the left hand (the app plays it).
+  const score = useMemo(() => withBacking(builtInScore(song, 'easy'), KID_BACKING[song.id]), [song]);
   const melody = useMemo(() => ({ ...score, notes: score.notes.filter((n) => n.hand !== 'L') }), [score]);
   const { low, high } = KID_KEY_RANGE;
   const total = useMemo(() => melody.notes.filter((n) => !n.tiedFromPrevious).length, [melody]);
@@ -47,7 +49,7 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
   const start = useCallback(() => {
     setDone(null);
     void runtime.ensureAudio();
-    void practice.start({ mode: 'flow', hands: 'R', tempoFactor: KID_TEMPO, range: null, loop: false, leadInSec: LEAD_IN });
+    void practice.start({ mode: 'flow', hands: 'R', tempoFactor: KID_TEMPO, range: null, loop: false, leadInSec: LEAD_IN, accompaniment: true });
   }, []);
 
   /** Listen: the app plays the whole song (both hands) at the same speed, without waiting. */
@@ -55,7 +57,7 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
     setDone(null);
     void runtime.ensureAudio();
     // Listen has no lead-in of its own: count in for as many bars as the first notes need to fall.
-    void practice.start({ mode: 'listen', hands: 'both', tempoFactor: KID_TEMPO, range: null, loop: false, metronome: false, countInBars: countInBarsFor(score) });
+    void practice.start({ mode: 'listen', hands: 'both', tempoFactor: KID_TEMPO, range: null, loop: false, metronome: false, countInBars: countInBarsFor(score), accompaniment: true });
   }, [score]);
 
   useEffect(() => {

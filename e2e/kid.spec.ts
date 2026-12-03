@@ -25,6 +25,17 @@ test('kid mode: pick a song, start it from the piano, follow the lit keys, earn 
   await page.getByRole('button', { name: /Stop/ }).click();
   await expect(page.getByRole('button', { name: /Listen/ })).toBeVisible();
   await page.waitForTimeout(2600); // a song that just ended waits a moment before a key restarts it
+  // Count the backing notes the app plays (bass and chords sit below middle C).
+  await page.evaluate(() => {
+    const g = globalThis as unknown as { __openkeys: { runtime: { engine: { player: { playNow: (n: { midi: number }[], d?: number) => void } } } }; __backing: number };
+    const player = g.__openkeys.runtime.engine.player;
+    const orig = player.playNow.bind(player);
+    g.__backing = 0;
+    player.playNow = (notes, d) => {
+      g.__backing += notes.filter((n) => n.midi < 60).length;
+      orig(notes, d);
+    };
+  });
   // Any piano key starts the song.
   await page.keyboard.press('KeyJ');
   // Mary, right hand: 26 notes. Play each key when it lights up.
@@ -39,6 +50,8 @@ test('kid mode: pick a song, start it from the piano, follow the lit keys, earn 
     await page.keyboard.up(k);
     await page.waitForTimeout(50);
   }
+  // Mary has 8 bars of bass and chords: the backing played along with the child.
+  expect(await page.evaluate(() => (globalThis as unknown as { __backing: number }).__backing)).toBeGreaterThan(40);
   const done = page.getByRole('dialog', { name: 'Song finished' });
   await expect(done).toBeVisible({ timeout: 15_000 });
   await expect(done.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();

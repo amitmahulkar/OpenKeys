@@ -151,3 +151,10 @@ frustrating feedback**. This file records those choices and why.
     speed without waiting, so the child can hear the rhythm first. Kid songs come in three groups (Very easy, A bit harder,
     Classical), every melody inside those three octaves. Each song starts with enough lead-in (Flow) or
     count-in bars (Listen) that the first note falls from the top of the screen.
+40. **Kid songs have backing music written as chord charts.** Each kid song has a one-line chord chart
+    (`src/core/kid/backing.ts`, one entry per bar) that becomes a soft "oom-pah" part under the melody: the
+    bass note on the first pulse, the chord in close position below middle C on the others, the fifth in the
+    bass on the third pulse of a long chord (4/4: bass, chord, fifth, chord; 3/4: bass, chord, chord; 6/8:
+    bass, chord). It replaces the song's one-note left hand in kid mode, so Flow plays it as the music
+    passes (and stops with the child) and Listen plays it with the melody. Writing charts, not downloading
+    arrangements, keeps every part original (CC0) and simple enough for a 5-year-old's songs.
