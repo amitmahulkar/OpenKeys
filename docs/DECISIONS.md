@@ -148,4 +148,6 @@ frustrating feedback**. This file records those choices and why.
     grown-up leaves kid mode by holding the corner button for two seconds; `?kid` in the address opens it.
     The keyboard always shows the same three octaves, C3 to B5, whatever the song: a layout that changed
     from song to song confused the child. A Listen button plays the whole song (both hands) at the same
-    speed without waiting, so the child can hear the rhythm first.
+    speed without waiting, so the child can hear the rhythm first. Kid songs come in three groups (Very easy, A bit harder,
+    Classical), every melody inside those three octaves. Each song starts with enough lead-in (Flow) or
+    count-in bars (Listen) that the first note falls from the top of the screen.

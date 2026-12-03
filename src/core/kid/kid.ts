@@ -1,8 +1,14 @@
 import { isBlackKey, pitchClass } from '../music';
 import type { Score } from '../types';
 
-/** Built-in songs offered in kid mode, easiest first. */
-export const KID_SONG_IDS = ['mary', 'twinkle', 'ode', 'rowboat', 'frere', 'aucLair', 'jingle', 'saints'] as const;
+/** Built-in songs offered in kid mode, in groups from easiest. */
+export const KID_SONG_GROUPS: readonly { title: string; ids: readonly string[] }[] = [
+  { title: 'Very easy', ids: ['hotCrossBuns', 'mary', 'twinkle', 'baaBaa', 'rowboat', 'londonBridge', 'jingle', 'oldMacDonald'] },
+  { title: 'A bit harder', ids: ['frere', 'itsyBitsy', 'yankeeDoodle', 'thisOldMan', 'brahmsLullaby', 'aucLair', 'saints'] },
+  { title: 'Classical', ids: ['ode', 'minuetG', 'canCan'] },
+];
+
+export const KID_SONG_IDS: readonly string[] = KID_SONG_GROUPS.flatMap((g) => g.ids);
 
 /** Letter index (C=0 … B=6) of a key; a black key takes the letter of the white key below it. */
 export function noteLetterIndex(midi: number): number {
@@ -10,8 +16,9 @@ export function noteLetterIndex(midi: number): number {
   return [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6][pc];
 }
 
+/** Letter on a key or falling note: C … B, with a sharp sign on black keys (F♯). */
 export function noteLetter(midi: number): string {
-  return 'CDEFGAB'[noteLetterIndex(midi)];
+  return 'CDEFGAB'[noteLetterIndex(midi)] + (isBlackKey(midi) ? '♯' : '');
 }
 
 /**

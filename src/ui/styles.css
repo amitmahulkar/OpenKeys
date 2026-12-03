@@ -1552,9 +1552,18 @@ kbd {
   font-size: 64px;
   margin-bottom: var(--space-xl);
 }
+.kid-group + .kid-group {
+  margin-top: 32px;
+}
+.kid-group-title {
+  margin: 0 0 var(--space-md);
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: var(--weight-medium);
+}
 .kid-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-lg, 16px);
 }
 .kid-song {

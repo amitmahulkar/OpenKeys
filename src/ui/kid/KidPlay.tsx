@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BuiltInSong } from '../../core/content/songs';
 import { builtInScore } from '../../core/progress/library';
+import { TempoMap } from '../../core/score/tempo';
+import type { Score } from '../../core/types';
 import { kvGet, kvSet } from '../../core/progress/db';
 import { cheerFor, KID_KEY_RANGE, kidStars } from '../../core/kid/kid';
 import { useDark, useMedia } from '../hooks';
@@ -15,6 +17,10 @@ import { chime, cheer } from './sounds';
 
 /** Kid songs flow a little slower than written; Flow mode waits for missed notes anyway. */
 const KID_TEMPO = 0.8;
+/** Seconds of falling notes on screen. */
+const LOOK_AHEAD = 3.5;
+/** The first note starts just above the top of the screen, so the child sees where it will land. */
+const LEAD_IN = LOOK_AHEAD + 0.3;
 /** After a song ends, piano keys wait this long before they can start it again. */
 const RESTART_GUARD_MS = 2500;
 
@@ -41,15 +47,16 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
   const start = useCallback(() => {
     setDone(null);
     void runtime.ensureAudio();
-    void practice.start({ mode: 'flow', hands: 'R', tempoFactor: KID_TEMPO, range: null, loop: false });
+    void practice.start({ mode: 'flow', hands: 'R', tempoFactor: KID_TEMPO, range: null, loop: false, leadInSec: LEAD_IN });
   }, []);
 
   /** Listen: the app plays the whole song (both hands) at the same speed, without waiting. */
   const listen = useCallback(() => {
     setDone(null);
     void runtime.ensureAudio();
-    void practice.start({ mode: 'listen', hands: 'both', tempoFactor: KID_TEMPO, range: null, loop: false, metronome: false });
-  }, []);
+    // Listen has no lead-in of its own: count in for as many bars as the first notes need to fall.
+    void practice.start({ mode: 'listen', hands: 'both', tempoFactor: KID_TEMPO, range: null, loop: false, metronome: false, countInBars: countInBarsFor(score) });
+  }, [score]);
 
   useEffect(() => {
     const offs = [
@@ -101,7 +108,7 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
         )}
       </div>
       <div className="kid-stage">
-        <FallingNotes score={melody} low={low} high={high} hands="R" lookAheadSec={3.5} dark={dark} showNames noteColor={kidColor} noteLabel={kidLabel} />
+        <FallingNotes score={melody} low={low} high={high} hands="R" lookAheadSec={LOOK_AHEAD} dark={dark} showNames noteColor={kidColor} noteLabel={kidLabel} />
         {!running && !done && (
           <div className="kid-overlay">
             <div className="row kid-actions">
@@ -157,4 +164,12 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
       </div>
     </div>
   );
+}
+
+/** Count-in bars so the first notes of Listen fall from the top of the screen (at least one bar). */
+export function countInBarsFor(score: Score): number {
+  const tm = new TempoMap(score.tempoMap, KID_TEMPO);
+  const first = score.measures[0];
+  const barSec = first ? tm.durationSec(first.startBeat, first.lengthBeats) : 2;
+  return Math.max(1, Math.ceil(LEAD_IN / barSec));
 }

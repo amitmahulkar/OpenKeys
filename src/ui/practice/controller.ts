@@ -23,6 +23,10 @@ export interface TakeOptions {
   anyPitch?: boolean;
   /** Overrides the metronome setting for this take (kid mode listens without clicks). */
   metronome?: boolean;
+  /** Overrides the count-in for this take (bars). */
+  countInBars?: number;
+  /** Flow mode: seconds of falling notes before the first note. */
+  leadInSec?: number;
   /** Called with the result before it is saved (drills adapt their level). */
   onResult?: (r: TakeResult) => void;
 }
@@ -106,7 +110,8 @@ class PracticeController {
       appAudioAllowed: !micMode || s.micAllowSpeakerPlayback || opts.mode === 'listen',
       metronome: opts.metronome ?? s.metronome,
       subdivision: s.subdivision,
-      countInBars: opts.mode === 'wait' || opts.mode === 'followme' || opts.mode === 'flow' ? 0 : s.countInBars,
+      countInBars: opts.mode === 'wait' || opts.mode === 'followme' || opts.mode === 'flow' ? 0 : (opts.countInBars ?? s.countInBars),
+      leadInSec: opts.leadInSec,
       chordWindow: s.chordWindowMs / 1000,
       confidenceThreshold: s.detector.confidenceThreshold,
       anyPitch: opts.anyPitch,

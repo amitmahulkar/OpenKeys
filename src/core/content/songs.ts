@@ -115,6 +115,96 @@ export const BUILT_IN_SONGS: BuiltInSong[] = [
       `V:2 clef=bass\nC,4 | C,4 | C,4 | C,4 | C,4 | C,4 | C,4 | G,,4 | G,,4 | C,4 | C,4 | F,4 | C,4 | C,4 | G,,4 | C,4 |]\n`,
   },
   {
+    id: 'hotCrossBuns',
+    title: 'Hot Cross Buns',
+    composer: 'Traditional (English)',
+    blurb: 'Three notes going down.',
+    tags: ['beginner', 'C major'],
+    easy: H('Hot Cross Buns', 'C:Traditional\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\n') +
+      `V:1 clef=treble\n!3!E !2!D !1!C2 | E D C2 | C/C/C/C/ D/D/D/D/ | E D C2 |]\n` +
+      `V:2 clef=bass\nC,4 | C,4 | C,2 G,,2 | C,4 |]\n`,
+  },
+  {
+    id: 'londonBridge',
+    title: 'London Bridge Is Falling Down',
+    composer: 'Traditional (English)',
+    blurb: 'Up and down by step, around G.',
+    tags: ['beginner', 'C major'],
+    easy: H('London Bridge Is Falling Down', 'C:Traditional\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\n') +
+      `V:1 clef=treble\nG3/2 A/ G F | E F G2 | D E F2 | E F G2 | G3/2 A/ G F | E F G2 | D2 G2 | E2 C2 |]\n` +
+      `V:2 clef=bass\nC,4 | C,4 | G,,4 | C,4 | C,4 | C,4 | G,,4 | C,4 |]\n`,
+  },
+  {
+    id: 'oldMacDonald',
+    title: 'Old MacDonald Had a Farm',
+    composer: 'Traditional',
+    blurb: 'E-I-E-I-O comes down by step.',
+    tags: ['beginner', 'C major'],
+    easy: H('Old MacDonald Had a Farm', 'C:Traditional\nM:4/4\nL:1/4\nQ:1/4=110\nK:C\n') +
+      `V:1 clef=treble\nC C C G, | A, A, G,2 | E E D D | C3 G, | C C C G, | A, A, G,2 | E E D D | C3 G,/G,/ | C C C G,/G,/ | C C C2 | C/C/ C C/C/ C | C/C/ C/C/ C C | C C C G, | A, A, G,2 | E E D D | C4 |]\n` +
+      `V:2 clef=bass\nC,4 | F,,2 C,2 | C,2 G,,2 | C,4 | C,4 | F,,2 C,2 | C,2 G,,2 | C,4 | C,4 | C,4 | C,4 | C,4 | C,4 | F,,2 C,2 | C,2 G,,2 | C,4 |]\n`,
+  },
+  {
+    id: 'baaBaa',
+    title: 'Baa, Baa, Black Sheep',
+    composer: 'Traditional (English)',
+    blurb: 'The Twinkle tune with quick notes.',
+    tags: ['beginner', 'C major'],
+    easy: H('Baa, Baa, Black Sheep', 'C:Traditional\nM:4/4\nL:1/4\nQ:1/4=96\nK:C\n') +
+      `V:1 clef=treble\nC C G G | A/A/A/A/ G2 | F F E E | D D C2 | G G/G/ F F | E E D2 | G G/G/ F F/F/ | E E D2 | C C G G | A/A/A/A/ G2 | F F E E | D D C2 |]\n` +
+      `V:2 clef=bass\nC,4 | F,2 C,2 | F,2 C,2 | G,,2 C,2 | C,2 F,2 | C,2 G,,2 | C,2 F,2 | C,2 G,,2 | C,4 | F,2 C,2 | F,2 C,2 | G,,2 C,2 |]\n`,
+  },
+  {
+    id: 'itsyBitsy',
+    title: 'Itsy Bitsy Spider',
+    composer: 'Traditional',
+    blurb: 'Lilting 6/8 that climbs and comes back down.',
+    tags: ['beginner', 'C major', '6/8'],
+    easy: H('Itsy Bitsy Spider', 'C:Traditional\nM:6/8\nL:1/8\nQ:3/8=56\nK:C\n') +
+      `V:1 clef=treble\nG, | C2 C C2 D | E3 E2 E | D2 C D2 E | C3 z2 E | E3 E2 F | G3 z2 G | F2 E F2 G | E3 z2 C | C3 C2 D | E3 z2 E | D2 C D2 E | C3 z G, G, | C2 C C2 D | E3 E2 E | D2 C D2 E | C3 z2 |]\n` +
+      `V:2 clef=bass\nz | C,6 | C,6 | G,,6 | C,6 | C,6 | C,6 | G,,6 | C,6 | C,6 | C,6 | G,,6 | C,6 | C,6 | C,6 | G,,6 | C,3 z2 |]\n`,
+  },
+  {
+    id: 'yankeeDoodle',
+    title: 'Yankee Doodle',
+    composer: 'Traditional (American)',
+    blurb: 'Quick steps in 2/4.',
+    tags: ['beginner', 'C major', '2/4'],
+    easy: H('Yankee Doodle', 'C:Traditional\nM:2/4\nL:1/8\nQ:1/4=96\nK:C\n') +
+      `V:1 clef=treble\nC C D E | C E D G, | C C D E | C2 B,2 | C C D E | F E D C | B, G, A, B, | C2 C2 |]\n` +
+      `V:2 clef=bass\nC,4 | C,2 G,,2 | C,4 | C,2 G,,2 | C,4 | F,,4 | G,,4 | C,4 |]\n`,
+  },
+  {
+    id: 'thisOldMan',
+    title: 'This Old Man',
+    composer: 'Traditional (English)',
+    blurb: 'A skip from G to E, then down by step.',
+    tags: ['beginner', 'C major'],
+    easy: H('This Old Man', 'C:Traditional\nM:4/4\nL:1/4\nQ:1/4=104\nK:C\n') +
+      `V:1 clef=treble\nG E G2 | G E G2 | A G F E | D E F2 | E F G C | C/C/ C C/D/ E/F/ | G D D F | E D C2 |]\n` +
+      `V:2 clef=bass\nC,4 | C,4 | F,,4 | G,,4 | C,4 | C,4 | G,,4 | C,4 |]\n`,
+  },
+  {
+    id: 'brahmsLullaby',
+    title: "Brahms' Lullaby",
+    composer: 'Johannes Brahms',
+    blurb: 'Wiegenlied, Op. 49 No. 4: gentle 3/4.',
+    tags: ['beginner', 'C major', '3/4'],
+    easy: H("Brahms' Lullaby", 'C:Johannes Brahms\nM:3/4\nL:1/4\nQ:1/4=88\nK:C\n') +
+      `V:1 clef=treble\nE/E/ | G2 E/E/ | G2 E/G/ | c B A | A G D/E/ | F D D/E/ | F2 D/F/ | B A G | B c C/C/ | c2 A/F/ | G2 E/C/ | F G A | G2 C/C/ | c2 A/F/ | G2 E/C/ | F E D | C2 |]\n` +
+      `V:2 clef=bass\nz | C,3 | C,3 | F,3 | C,3 | G,,3 | G,,3 | G,,3 | C,3 | F,3 | C,3 | F,3 | C,3 | F,3 | C,3 | G,,3 | C,2 |]\n`,
+  },
+  {
+    id: 'canCan',
+    title: 'Can-Can',
+    composer: 'Jacques Offenbach',
+    blurb: 'The Galop from Orpheus in the Underworld, simplified.',
+    tags: ['beginner', 'C major', '2/4'],
+    easy: H('Can-Can', 'C:Jacques Offenbach\nM:2/4\nL:1/8\nQ:1/4=104\nK:C\n') +
+      `V:1 clef=treble\nC4 | D F E D | G2 G2 | G A E F | D2 D2 | D F E D | C c B A | G F E D | C4 | D F E D | G2 G2 | G A E F | D2 D2 | D G D E | C2 c2 | C4 |]\n` +
+      `V:2 clef=bass\nC,4 | G,,4 | C,4 | C,4 | G,,4 | G,,4 | C,4 | G,,4 | C,4 | G,,4 | C,4 | C,4 | G,,4 | G,,4 | C,4 | C,4 |]\n`,
+  },
+  {
     id: 'amazing',
     title: 'Amazing Grace',
     composer: 'Traditional (New Britain)',

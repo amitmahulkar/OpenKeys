@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import { BUILT_IN_SONGS, type BuiltInSong } from '../../core/content/songs';
-import { builtInScore } from '../../core/progress/library';
-import { kvGet } from '../../core/progress/db';
-import { KID_SONG_IDS, openingNotes } from '../../core/kid/kid';
-import { webMidiSupported } from '../../core/input/midi/midi';
-import { getSettings, useApp } from '../store';
-import { runtime } from '../runtime';
-import { practice } from '../practice/controller';
-import { Icon } from '../components/Icon';
-import { KidPlay } from './KidPlay';
-import { kidColor, kidLabel, KID_STARS_KEY } from './colors';
-import { KID_NOTE_COLORS } from '../design/palette';
+import { useEffect, useRef, useState } from "react";
+import { BUILT_IN_SONGS, type BuiltInSong } from "../../core/content/songs";
+import { builtInScore } from "../../core/progress/library";
+import { kvGet } from "../../core/progress/db";
+import { KID_SONG_GROUPS, openingNotes } from "../../core/kid/kid";
+import { webMidiSupported } from "../../core/input/midi/midi";
+import { getSettings, useApp } from "../store";
+import { runtime } from "../runtime";
+import { practice } from "../practice/controller";
+import { Icon } from "../components/Icon";
+import { KidPlay } from "./KidPlay";
+import { kidColor, kidLabel, KID_STARS_KEY } from "./colors";
+import { KID_NOTE_COLORS } from "../design/palette";
 
-const SONGS: BuiltInSong[] = KID_SONG_IDS.map((id) => BUILT_IN_SONGS.find((s) => s.id === id)).filter((s): s is BuiltInSong => !!s);
+const GROUPS = KID_SONG_GROUPS.map((g) => ({
+  title: g.title,
+  songs: g.ids
+    .map((id) => BUILT_IN_SONGS.find((s) => s.id === id))
+    .filter((s): s is BuiltInSong => !!s),
+}));
 
 /**
  * Kid mode: a separate, simple shell for a young child. A picture song picker, then the song in
@@ -25,14 +30,23 @@ export function KidApp() {
   // The child plays the real piano: never the microphone. Pick MIDI up if it was chosen before.
   useEffect(() => {
     const s = getSettings();
-    if (s.inputSource === 'mic') runtime.setSource(webMidiSupported() ? 'midi' : 'virtual');
-    if (getSettings().inputSource === 'midi' && !runtime.midi) void runtime.startMidi();
+    if (s.inputSource === "mic")
+      runtime.setSource(webMidiSupported() ? "midi" : "virtual");
+    if (getSettings().inputSource === "midi" && !runtime.midi)
+      void runtime.startMidi();
   }, []);
 
   return (
-    <div className="kid-app" style={{ '--kid-star': KID_NOTE_COLORS[2] } as React.CSSProperties}>
+    <div
+      className="kid-app"
+      style={{ "--kid-star": KID_NOTE_COLORS[2] } as React.CSSProperties}
+    >
       <GrownUpExit />
-      {song ? <KidPlay key={song.id} song={song} onBack={() => setSong(null)} /> : <KidSongs onPick={setSong} />}
+      {song ? (
+        <KidPlay key={song.id} song={song} onBack={() => setSong(null)} />
+      ) : (
+        <KidSongs onPick={setSong} />
+      )}
     </div>
   );
 }
@@ -47,39 +61,59 @@ function KidSongs({ onPick }: { onPick: (s: BuiltInSong) => void }) {
   return (
     <div className="kid-songs">
       <h1 className="kid-title">Pick a song</h1>
-      <div className="kid-grid">
-        {SONGS.map((song) => {
-          const notes = openingNotes(builtInScore(song, 'easy'));
-          const stars = best[song.id] ?? 0;
-          return (
-            <button
-              key={song.id}
-              className="kid-song"
-              onClick={() => {
-                // This click is the gesture that lets the app's sound start.
-                void runtime.ensureAudio();
-                onPick(song);
-              }}
-            >
-              <span className="kid-dots" aria-hidden="true">
-                {notes.map((m, i) => (
-                  <span key={i} className="kid-dot" style={{ background: kidColor(m) }}>
-                    {kidLabel(m)}
+      {GROUPS.map((group) => (
+        <section
+          key={group.title}
+          className="kid-group"
+          aria-label={group.title}
+        >
+          <h2 className="kid-group-title">{group.title}</h2>
+          <div className="kid-grid">
+            {group.songs.map((song) => {
+              const notes = openingNotes(builtInScore(song, "easy"));
+              const stars = best[song.id] ?? 0;
+              return (
+                <button
+                  key={song.id}
+                  className="kid-song"
+                  onClick={() => {
+                    // This click is the gesture that lets the app's sound start.
+                    void runtime.ensureAudio();
+                    onPick(song);
+                  }}
+                >
+                  <span className="kid-dots" aria-hidden="true">
+                    {notes.map((m, i) => (
+                      <span
+                        key={i}
+                        className="kid-dot"
+                        style={{ background: kidColor(m) }}
+                      >
+                        {kidLabel(m)}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-              <span className="kid-song-title">{song.title}</span>
-              <span className="kid-stars" role="img" aria-label={`${stars} of 3 stars`}>
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className={`kid-star${i < stars ? ' earned' : ''}`}>
-                    <Icon name="star" size={28} />
+                  <span className="kid-song-title">{song.title}</span>
+                  <span
+                    className="kid-stars"
+                    role="img"
+                    aria-label={`${stars} of 3 stars`}
+                  >
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className={`kid-star${i < stars ? " earned" : ""}`}
+                      >
+                        <Icon name="star" size={28} />
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
@@ -106,8 +140,10 @@ function GrownUpExit() {
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
-    <div className={`kid-exit${holding ? ' holding' : ''}`}>
-      {holding && <span className="kid-exit-hint">Keep holding to leave kid mode</span>}
+    <div className={`kid-exit${holding ? " holding" : ""}`}>
+      {holding && (
+        <span className="kid-exit-hint">Keep holding to leave kid mode</span>
+      )}
       <button
         className="icon-btn soft"
         aria-label="Grown-ups: hold to leave kid mode"
