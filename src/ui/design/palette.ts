@@ -19,6 +19,13 @@ export const OK = {
   purpleSoft: '#beaffd',
 } as const;
 
+/**
+ * Kid mode only: one colour per note name (C D E F G A B), shared by the on-screen keys and the
+ * falling notes so a child can match them. Light enough to carry ink text. An agreed exception
+ * to "colour only signals" (docs/DECISIONS.md #39); green/red still mean right/wrong.
+ */
+export const KID_NOTE_COLORS = ['#ff8a7a', '#ffb05c', '#ffd84d', '#7fdc8f', '#6cc4ff', '#a99bff', '#ff9cc6'] as const;
+
 /** Surfaces and marks for the piano-roll style canvases, in light and inverted (dark) themes. */
 export function canvasColors(dark: boolean) {
   return {

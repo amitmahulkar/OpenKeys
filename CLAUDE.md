@@ -20,3 +20,5 @@ specs in `components/*/*.prompt.md`). It stays the rule until the project replac
   (only "·" and "/").
 - Copy: plain, short, verb-first buttons, numerals, no exclamation marks or hype.
 - Dark theme is the system inverted using only its neutrals (the system itself is light-only).
+- Kid mode (`src/ui/kid/`) is the one exception to the colour rule: one colour per note name from
+  `KID_NOTE_COLORS` (docs/DECISIONS.md #39). Everything else above still applies there.

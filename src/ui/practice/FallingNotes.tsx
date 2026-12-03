@@ -13,13 +13,17 @@ interface Props {
   lookAheadSec: number;
   dark: boolean;
   showNames: boolean;
+  /** Kid mode: colour each note by its name (and always label it). */
+  noteColor?: (midi: number) => string;
+  /** Kid mode: note label text (default: the note name). */
+  noteLabel?: (midi: number) => string;
 }
 
 /**
  * Falling-notes view (Synthesia style) on a 2D canvas at display rate, decoupled from React.
  * Bar length = duration; left/right hand in different colours; the hit line flashes per note.
  */
-export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, showNames }: Props) {
+export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, showNames, noteColor, noteLabel }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -108,7 +112,7 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
         const x = (k.left / 100) * w + 1;
         const bw = Math.max(3, (k.width / 100) * w - 2);
         const mark = practiceLive.marks.get(n.id);
-        let fill: string = n.hand === 'L' ? col.L : col.R;
+        let fill: string = noteColor && practised(n.hand) ? noteColor(n.midi) : n.hand === 'L' ? col.L : col.R;
         let alpha = practised(n.hand) ? 1 : 0.28;
         if (mark) {
           fill = verdictHex(mark, dark);
@@ -121,12 +125,13 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
           ctx.strokeStyle = OK.ink;
           ctx.strokeRect(x + 0.5, yTop + 0.5, bw - 1, Math.max(4, yBot - yTop - 1) - 1);
         }
-        if (showNames && yBot - yTop > 16 && bw > 12) {
+        if ((showNames || noteColor) && yBot - yTop > 16 && bw > 12) {
           ctx.globalAlpha = 1;
-          ctx.fillStyle = fill === col.L ? OK.ink : OK.white;
-          ctx.font = '500 10px Inter, system-ui, sans-serif';
+          const big = !!noteColor && bw >= 28 && yBot - yTop > 30;
+          ctx.fillStyle = fill === col.L || (noteColor && !mark) ? OK.ink : OK.white;
+          ctx.font = big ? '500 22px Inter, system-ui, sans-serif' : '500 10px Inter, system-ui, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(midiToName(n.midi, false, false), x + bw / 2, yBot - 5);
+          ctx.fillText(noteLabel ? noteLabel(n.midi) : midiToName(n.midi, false, false), x + bw / 2, yBot - (big ? 9 : 5));
           ctx.textAlign = 'start';
         }
         ctx.globalAlpha = 1;
@@ -157,7 +162,7 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [score, low, high, hands, lookAheadSec, dark, showNames]);
+  }, [score, low, high, hands, lookAheadSec, dark, showNames, noteColor, noteLabel]);
 
   return (
     <div className="falling-wrap">

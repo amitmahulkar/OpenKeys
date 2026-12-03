@@ -52,6 +52,8 @@ export interface Settings {
   /** Map a spare low key (MIDI mode) as a "restart loop" trigger; null = off. */
   restartKey: number | null;
   onboarded: boolean;
+  /** Kid mode: big coloured keys, a picture song picker and Flow mode; grown-up screens hidden. */
+  kidMode: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -89,6 +91,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chordWindowMs: 120,
   restartKey: null,
   onboarded: false,
+  kidMode: false,
 };
 
 /** Merges stored settings over defaults (new fields get defaults after upgrades). */

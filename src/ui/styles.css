@@ -1482,3 +1482,255 @@ kbd {
     padding: var(--space-xs) var(--space-sm) 6px;
   }
 }
+
+/* ---------- kid mode (docs/DECISIONS.md #39) ----------
+ * A separate, simple shell for a young child: big square tiles and keys, the system's pills for
+ * buttons, Bebas Neue for the few hero words. Note colours come from palette.ts (KID_NOTE_COLORS)
+ * through --note-color; green/red keep meaning right/wrong. */
+.kid-app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.kid-exit {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.kid-exit-hint {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-button);
+  background: var(--surface-soft);
+  font-size: var(--type-caption-size, 13px);
+}
+.kid-exit-hint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--border-hairline);
+  transform-origin: left center;
+  animation: kid-hold 2s linear forwards;
+  z-index: -1;
+}
+.kid-exit-hint {
+  isolation: isolate;
+}
+@keyframes kid-hold {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.kid-title,
+.kid-cheer {
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  line-height: 1;
+  margin: 0;
+}
+
+.kid-songs {
+  flex: 1;
+  overflow: auto;
+  padding: 32px var(--space-xl) var(--space-xl);
+}
+.kid-title {
+  font-size: 64px;
+  margin-bottom: var(--space-xl);
+}
+.kid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-lg, 16px);
+}
+.kid-song {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  min-height: 200px;
+  padding: var(--space-xl);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.kid-song:active {
+  transform: scale(var(--press-scale));
+}
+.kid-song-title {
+  flex: 1;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: var(--weight-medium);
+}
+.kid-dots {
+  display: flex;
+  gap: 6px;
+}
+.kid-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ok-ink);
+  font-weight: var(--weight-medium);
+  font-size: 18px;
+}
+.kid-stars,
+.kid-result-stars {
+  display: flex;
+  gap: var(--space-xs);
+}
+.kid-star {
+  display: inline-flex;
+  color: var(--text-tertiary);
+}
+.kid-star.earned {
+  color: var(--ok-ink);
+}
+.kid-star.earned svg {
+  fill: var(--kid-star);
+}
+
+.kid-play {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.kid-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 72px var(--space-md) var(--space-md);
+}
+.kid-back {
+  width: 56px;
+  height: 56px;
+}
+.kid-play-title {
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+}
+.kid-stage {
+  flex: 1;
+  display: flex;
+  position: relative;
+  min-height: 0;
+}
+.kid-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg, 16px);
+  background: var(--surface-canvas);
+}
+.btn.kid-big {
+  min-height: 72px;
+  padding: var(--space-md) 40px;
+  font-size: 24px;
+  line-height: 1;
+}
+.kid-hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 20px;
+}
+.kid-cheer {
+  font-size: 72px;
+}
+.kid-result-stars .kid-star {
+  animation: kid-pop 420ms var(--ease-standard) both;
+}
+@keyframes kid-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.kid-actions {
+  gap: var(--space-md);
+}
+.kid-bottom {
+  /* Full width, so the keys line up with the falling-note lanes above. */
+  padding: 0;
+}
+
+/* Kid keyboard: every white key shows its letter on a band of its note colour; the key to play
+ * fills with that colour. Pressed/right/wrong keep the usual neutral/green/red. */
+.keyboard.kid .key.white {
+  padding-bottom: 0;
+}
+.keyboard.kid .kid-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  background: var(--note-color);
+  color: var(--ok-ink);
+  font-size: 22px;
+}
+.keyboard.kid .key .klabel {
+  width: 100%;
+}
+.keyboard.kid .key.up-R,
+.keyboard.kid .key.up-L {
+  background: var(--note-color);
+  color: var(--ok-ink);
+}
+.keyboard.kid .key.black.up-R,
+.keyboard.kid .key.black.up-L {
+  box-shadow: inset 0 0 0 3px var(--ok-ink);
+}
+.keyboard.kid .key.hit .kid-letter,
+.keyboard.kid .key.wrong .kid-letter {
+  background: transparent;
+  color: var(--ok-white);
+}
+
+@media (max-height: 620px) {
+  .kid-title {
+    font-size: 44px;
+  }
+  .kid-cheer {
+    font-size: 48px;
+  }
+  .keyboard.kid .kid-letter {
+    height: 32px;
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kid-result-stars .kid-star {
+    animation-duration: 1ms;
+  }
+}

@@ -10,6 +10,7 @@ import { CalibrationWizard } from './calibration/CalibrationWizard';
 import { DevPanel } from './dev/DevPanel';
 import { QuickCheck } from './calibration/QuickCheck';
 import { Icon } from './components/Icon';
+import { KidApp } from './kid/KidApp';
 
 const NAV: { id: Screen; label: string }[] = [
   { id: 'today', label: 'Today' },
@@ -174,7 +175,27 @@ export function App() {
     };
   }, []);
 
+  const kidMode = useApp((s) => s.settings.kidMode);
+  const settingsLoaded = useApp((s) => s.settingsLoaded);
+  // A ?kid link turned kid mode on while loading settings; tidy the address so leaving it sticks.
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    const url = new URL(location.href);
+    if (!url.searchParams.has('kid')) return;
+    url.searchParams.delete('kid');
+    history.replaceState(null, '', url.toString());
+  }, [settingsLoaded]);
+
   const render = screens[screen] ?? (screen === 'free' ? () => <FreePlay /> : null);
+
+  if (kidMode && settingsLoaded) {
+    return (
+      <>
+        <KidApp />
+        <Toasts />
+      </>
+    );
+  }
 
   return (
     <div className={`app${screen === 'practice' ? ' practicing' : ''}${immersive ? ' immersive' : ''}${immersive && navOpen ? ' nav-open' : ''}`}>
@@ -191,6 +212,9 @@ export function App() {
           ))}
         </nav>
         <div className="nav-end">
+          <button className="btn small" onClick={() => useApp.getState().updateSettings({ kidMode: true })} title="Big colourful keys and simple songs for young children">
+            <Icon name="star" size={16} /> Kid mode
+          </button>
           <a className="icon-btn" href="https://github.com/PaulJoshi/OpenKeys" target="_blank" rel="noreferrer" aria-label="OpenKeys on GitHub" title="Free and open source, MIT licensed">
             <Icon name="github" />
           </a>

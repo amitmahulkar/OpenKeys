@@ -136,3 +136,13 @@ frustrating feedback**. This file records those choices and why.
     counts, and the other hand plays as the music passes its notes, so it pauses too. Timing is not graded
     (a note the music waited for is "late" but still counts as right). The gate follows Pianly's practice
     gate (github.com/KeerCode/Pianly, `src/practice/practiceGate.js`, MIT); the idea was reused, not the code.
+39. **Kid mode is its own small shell, with one colour per note name.** For a young child (the fork's first
+    user is 5) the app swaps its whole shell for two screens: a song picker with big square tiles, and a song
+    screen with falling notes over a big keyboard. Only built-in songs with a left hand are offered; the
+    child plays the right hand in Flow mode at 80 % tempo while the app plays the left hand. Each note name
+    has its own light colour (`KID_NOTE_COLORS` in `palette.ts`), shared by the keys, the falling notes and
+    the song tiles, so a child who cannot read yet matches colours. This is a deliberate exception to
+    "colour only signals", scoped to kid mode; green and red still mean right and wrong, and earned stars
+    are filled in the yellow note colour. A soft bell sounds on each right note and a short piano arpeggio
+    ends the song; any piano key starts a song or plays it again, so the child never needs the mouse. A
+    grown-up leaves kid mode by holding the corner button for two seconds; `?kid` in the address opens it.

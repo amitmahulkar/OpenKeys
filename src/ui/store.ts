@@ -43,6 +43,9 @@ interface AppState {
 
 let toastId = 0;
 
+/** A link with `?kid` opens straight into kid mode (read once, before the address is tidied). */
+const KID_LINK = typeof location !== 'undefined' && new URLSearchParams(location.search).has('kid');
+
 export const useApp = create<AppState>((set, get) => ({
   screen: 'today',
   settings: DEFAULT_SETTINGS,
@@ -68,7 +71,12 @@ export const useApp = create<AppState>((set, get) => ({
   loadSettings: async () => {
     try {
       const stored = await kvGet<Partial<Settings>>('settings');
-      set({ settings: mergeSettings(stored), settingsLoaded: true });
+      const settings = mergeSettings(stored);
+      if (KID_LINK && !settings.kidMode) {
+        Object.assign(settings, { kidMode: true, onboarded: true });
+        void kvSet('settings', settings);
+      }
+      set({ settings, settingsLoaded: true });
     } catch {
       set({ settingsLoaded: true });
     }
