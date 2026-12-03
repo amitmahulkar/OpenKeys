@@ -28,7 +28,7 @@ export const FLOW_DEFAULTS = { leadInSec: 2, lateGraceSec: 0.12, earlyWindowSec:
  *
  * The gate follows Pianly's practice gate (github.com/KeerCode/Pianly, src/practice/practiceGate.js,
  * MIT): a small late grace so normal timing jitter never stalls the music, a stop point just past
- * the landing, and a short early window so a slightly early press still counts.
+ * the landing, and an early window so a right key pressed while it is lit (or up to 0.3 s early) counts.
  *
  * The follower owns its own score clock (`pos`, seconds of score time at practice tempo), advanced
  * by `sync(now)` from tick, viewBeat and every note, so all of them agree on where the music is.
@@ -71,6 +71,14 @@ export class FlowFollower implements Follower {
   /** Current score position in beats (for the accompaniment). */
   get beat(): number {
     return this.opts.tempo.secToBeat(this.pos);
+  }
+
+  /**
+   * How early a right key may be pressed for the current moment: the early window, or as long
+   * as its key is already lit (`upcoming`), whichever is longer. A key that is lit always counts.
+   */
+  private earlyLimit(ev: ScoreEvent): number {
+    return Math.max(this.opts.earlyWindowSec, 0.6 * this.opts.tempo.secPerBeatAt(ev.startBeat));
   }
 
   private landSec(ev: ScoreEvent): number {
@@ -121,13 +129,13 @@ export class FlowFollower implements Follower {
       const prev = this.moments[this.index - 1];
       if (prev && prev.notes.some((n) => n.midi === midi) && time - this.moveTime < 0.25) return [];
       // Nothing is due yet (a rest or a long note): an extra key, not a wrong one.
-      if (ahead > this.opts.earlyWindowSec) return [{ type: 'extra', midi, time, confidence }];
+      if (ahead > this.earlyLimit(cur)) return [{ type: 'extra', midi, time, confidence }];
       if (!this.firstWrong) this.firstWrong = { midi, time };
       const near = nearestByPitch(cur.notes.filter((n) => !this.struck.has(n.midi)), midi) ?? nearestByPitch(cur.notes, midi);
       return [{ type: 'wrong', midi, nearNoteId: near?.id, time, confidence }];
     }
     // Far too early: ignore it (the note will wait for a fresh press when it lands).
-    if (ahead > this.opts.earlyWindowSec) return [];
+    if (ahead > this.earlyLimit(cur)) return [];
     const out: FollowerFeedback[] = [];
     if (!this.struck.has(midi)) {
       const verdict = this.firstWrong ? 'wrong' : this.stalledHere ? 'late' : 'perfect';
@@ -192,15 +200,14 @@ export class FlowFollower implements Follower {
     const cur = this.current;
     if (!cur) return [];
     // Light the keys a little before the note lands, and keep them lit while waiting.
-    const spb = this.opts.tempo.secPerBeatAt(cur.startBeat);
-    if (this.landSec(cur) - this.pos > Math.max(this.opts.earlyWindowSec, 0.6 * spb)) return [];
+    if (this.landSec(cur) - this.pos > this.earlyLimit(cur)) return [];
     return [{ ...cur, notes: cur.notes.filter((n) => !this.struck.has(n.midi)) }];
   }
 
   expectedNear(now: number) {
     this.sync(now);
     const cur = this.current;
-    if (!cur || this.landSec(cur) - this.pos > this.opts.earlyWindowSec + 0.1) return [];
+    if (!cur || this.landSec(cur) - this.pos > this.earlyLimit(cur) + 0.1) return [];
     return cur.notes.filter((n) => !this.struck.has(n.midi)).map((n) => ({ id: n.id, midi: n.midi, time: now }));
   }
 

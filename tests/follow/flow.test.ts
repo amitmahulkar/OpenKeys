@@ -72,7 +72,7 @@ describe('flow follower', () => {
     expect(f.finish().results[1].verdict).toBe('late');
   });
 
-  it('counts a slightly early press, ignores a far too early one', () => {
+  it('counts a press while the key is lit, ignores a far too early one', () => {
     const { f } = follower();
     f.tick(1);
     expect(f.onNote(on(64, 1))).toEqual([]); // 1 s early: ignored
