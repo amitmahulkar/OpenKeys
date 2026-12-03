@@ -167,4 +167,7 @@ frustrating feedback**. This file records those choices and why.
     round a note when it is time to play it. The staff starts the child on real notation (AM asked for
     real notes rather than lettered circles) without asking them to read it yet: the colour and letter
     match the key. A note the music waited for shows green, not
-    grey, because for a child it was still right.
+    grey, because for a child it was still right. At AM's request the staff is drawn like a
+    printed page: black notes on baby-pink paper (`KID_STAFF_BG`), half the height, in the top half of the
+    screen (leaving room for a bass staff for the left hand later), and it shows twice as much music
+    (7 s) so the notes move half as fast as the falling bars. The glow keeps the key's colour.

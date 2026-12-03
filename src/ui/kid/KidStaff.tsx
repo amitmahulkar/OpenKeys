@@ -4,14 +4,13 @@ import type { TimingVerdict } from '../../core/judge/types';
 import { isBlackKey } from '../../core/music';
 import { ledgerSteps, makeSmoother, noteShape, staffStep, stemUp, type NoteShape } from '../../core/kid/staff';
 import { practiceLive, verdictHex } from '../practice/live';
-import { OK, canvasColors } from '../design/palette';
+import { KID_STAFF_BG, OK } from '../design/palette';
 import { kidColor, kidLabel } from './colors';
 
 interface Props {
   /** Melody only. */
   score: Score;
   lookAheadSec: number;
-  dark: boolean;
 }
 
 /** A note the music waited for still counts as right for a child: show it green, not grey. */
@@ -20,18 +19,19 @@ export function kidMarkColor(mark: TimingVerdict, dark: boolean): string {
 }
 
 /**
- * Kid staff view: real written notes (heads, stems, flags, dots, sharps) in one colour per note
- * name slide from right to left along a treble staff to the play line, and stop there when Flow
+ * Kid staff view: real written notes (heads, stems, flags, dots, sharps), black on baby-pink paper,
+ * slide from right to left along a treble staff to the play line, and stop there when Flow
  * waits. The letter name sits under the staff as a reading aid. Canvas, decoupled from React.
  */
-export function KidStaff({ score, lookAheadSec, dark }: Props) {
+export function KidStaff({ score, lookAheadSec }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
-    const col = canvasColors(dark);
-    const ink = dark ? OK.white : OK.ink;
+    // Black notes on baby-pink paper, in light and dark themes alike.
+    const ink = OK.ink;
+    const col = { bg: KID_STAFF_BG, text: OK.ink, line: OK.ink };
     const notes = [...score.notes].filter((n) => !n.tiedFromPrevious).sort((a, b) => a.startBeat - b.startBeat);
     const smooth = makeSmoother();
     let raf = 0;
@@ -59,9 +59,10 @@ export function KidStaff({ score, lookAheadSec, dark }: Props) {
       const visBeats = Math.max(1, lookAheadSec / spb);
       const pxPerBeat = (w - playX) / visBeats;
       // Staff: 5 lines; space between lines `s`; room for stems above B5 and the letters below.
-      const s = Math.max(16, Math.min(44, h / 11.5));
-      // Centre the band from the letters (step -9.5) to above B5 (step 12.5) in the canvas.
-      const bottom = h / 2 + 0.75 * s;
+      // The treble staff takes the top half, leaving the bottom half for a bass staff later.
+      const s = Math.max(10, Math.min(22, h / 23));
+      // Centre the band from the letters (step -9.5) to above B5 (step 12.5) in the top half.
+      const bottom = h / 4 + 0.75 * s;
       const yOf = (step: number) => bottom - (step * s) / 2;
       const clefRight = s * 3.2;
       const letterY = yOf(-8.5);
@@ -80,7 +81,7 @@ export function KidStaff({ score, lookAheadSec, dark }: Props) {
       }
       // Bar lines.
       ctx.strokeStyle = col.line;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       for (const m of score.measures) {
         // Just before the bar's first note, as in printed music (not through the note head).
         const x = playX + (m.startBeat - beat) * pxPerBeat - s * 1.4;
@@ -103,7 +104,8 @@ export function KidStaff({ score, lookAheadSec, dark }: Props) {
         if (x + s * 3 < clefRight || x - s * 3 > w) continue;
         const step = staffStep(n.midi);
         const y = yOf(step);
-        const fill = mark ? kidMarkColor(mark, dark) : kidColor(n.midi);
+        // Black until played; then green for right, red for wrong.
+        const fill = mark ? kidMarkColor(mark, false) : ink;
         const past = x < playX - s && !!mark;
         const shape = noteShape(n.durationBeats);
         const rx = s * (shape.stem ? 0.7 : 0.8);
@@ -121,8 +123,8 @@ export function KidStaff({ score, lookAheadSec, dark }: Props) {
         }
         // Time to play: a glow round the note at the play line.
         if (!mark && Math.abs(x - playX) < pxPerBeat * 0.6) {
-          ctx.fillStyle = fill;
-          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = kidColor(n.midi); // the glow matches the key's colour
+          ctx.globalAlpha = 0.45;
           ctx.beginPath();
           ctx.arc(x, y, s * 1.45, 0, Math.PI * 2);
           ctx.fill();
@@ -159,7 +161,7 @@ export function KidStaff({ score, lookAheadSec, dark }: Props) {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [score, lookAheadSec, dark]);
+  }, [score, lookAheadSec]);
 
   return (
     <div className="falling-wrap">
