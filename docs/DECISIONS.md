@@ -146,3 +146,6 @@ frustrating feedback**. This file records those choices and why.
     are filled in the yellow note colour. A soft bell sounds on each right note and a short piano arpeggio
     ends the song; any piano key starts a song or plays it again, so the child never needs the mouse. A
     grown-up leaves kid mode by holding the corner button for two seconds; `?kid` in the address opens it.
+    The keyboard always shows the same three octaves, C3 to B5, whatever the song: a layout that changed
+    from song to song confused the child. A Listen button plays the whole song (both hands) at the same
+    speed without waiting, so the child can hear the rhythm first.

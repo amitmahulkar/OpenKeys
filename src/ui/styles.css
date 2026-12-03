@@ -1628,6 +1628,11 @@ kbd {
   width: 56px;
   height: 56px;
 }
+.kid-stop {
+  margin-left: auto;
+  min-height: 56px;
+  font-size: 20px;
+}
 .kid-play-title {
   font-size: 24px;
   font-weight: var(--weight-medium);
@@ -1706,6 +1711,19 @@ kbd {
 .keyboard.kid .key.up-L {
   background: var(--note-color);
   color: var(--ok-ink);
+}
+.keyboard.kid .key.play-R {
+  background: var(--note-color);
+  color: var(--ok-ink);
+}
+/* Listen: only the melody keys go down; the left hand is heard, not shown. */
+.keyboard.kid .key.white.play-L {
+  background: var(--key-white);
+  transform: none;
+}
+.keyboard.kid .key.black.play-L {
+  background: var(--key-black);
+  transform: none;
 }
 .keyboard.kid .key.black.up-R,
 .keyboard.kid .key.black.up-L {

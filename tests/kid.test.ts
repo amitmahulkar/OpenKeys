@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kidKeyRange, kidStars, noteLetter, openingNotes, KID_SONG_IDS } from '../src/core/kid/kid';
+import { KID_KEY_RANGE, kidStars, noteLetter, openingNotes, KID_SONG_IDS } from '../src/core/kid/kid';
 import { songById } from '../src/core/content/songs';
 import { builtInScore } from '../src/core/progress/library';
 
@@ -10,11 +10,6 @@ describe('kid mode helpers', () => {
     expect(noteLetter(70)).toBe('A');
   });
 
-  it('shows a big, C-based key range around the song', () => {
-    expect(kidKeyRange([60, 64, 67, 69])).toEqual({ low: 60, high: 76 });
-    expect(kidKeyRange([62, 79])).toEqual({ low: 60, high: 81 });
-  });
-
   it('gives a finished song at least one star', () => {
     expect(kidStars(0.2, true)).toBe(1);
     expect(kidStars(0.75, true)).toBe(2);
@@ -22,14 +17,16 @@ describe('kid mode helpers', () => {
     expect(kidStars(0, false)).toBe(0);
   });
 
-  it('every kid song exists, has a left hand to accompany, and fits on the kid keyboard', () => {
+  it('every kid song exists, has a left hand to accompany, and its melody fits the three octaves', () => {
     for (const id of KID_SONG_IDS) {
       const song = songById(id);
       expect(song, id).toBeTruthy();
       const s = builtInScore(song!, 'easy');
       expect(s.notes.some((n) => n.hand === 'L'), id).toBe(true);
-      const r = kidKeyRange(s.notes.filter((n) => n.hand !== 'L').map((n) => n.midi));
-      expect(r.high - r.low, id).toBeLessThanOrEqual(26);
+      for (const n of s.notes.filter((x) => x.hand !== 'L')) {
+        expect(n.midi, id).toBeGreaterThanOrEqual(KID_KEY_RANGE.low);
+        expect(n.midi, id).toBeLessThanOrEqual(KID_KEY_RANGE.high);
+      }
       expect(openingNotes(s)).toHaveLength(5);
     }
     expect(openingNotes(builtInScore(songById('mary')!, 'easy')).map(noteLetter).join('')).toBe('EDCDE');

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BuiltInSong } from '../../core/content/songs';
 import { builtInScore } from '../../core/progress/library';
 import { kvGet, kvSet } from '../../core/progress/db';
-import { cheerFor, kidKeyRange, kidStars } from '../../core/kid/kid';
+import { cheerFor, KID_KEY_RANGE, kidStars } from '../../core/kid/kid';
 import { useDark, useMedia } from '../hooks';
 import { runtime } from '../runtime';
 import { practice } from '../practice/controller';
@@ -27,7 +27,7 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
   const short = useMedia('(max-height: 620px)');
   const score = useMemo(() => builtInScore(song, 'easy'), [song]);
   const melody = useMemo(() => ({ ...score, notes: score.notes.filter((n) => n.hand !== 'L') }), [score]);
-  const { low, high } = useMemo(() => kidKeyRange(melody.notes.map((n) => n.midi)), [melody]);
+  const { low, high } = KID_KEY_RANGE;
   const total = useMemo(() => melody.notes.filter((n) => !n.tiedFromPrevious).length, [melody]);
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState<{ stars: number; text: string } | null>(null);
@@ -42,6 +42,13 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
     setDone(null);
     void runtime.ensureAudio();
     void practice.start({ mode: 'flow', hands: 'R', tempoFactor: KID_TEMPO, range: null, loop: false });
+  }, []);
+
+  /** Listen: the app plays the whole song (both hands) at the same speed, without waiting. */
+  const listen = useCallback(() => {
+    setDone(null);
+    void runtime.ensureAudio();
+    void practice.start({ mode: 'listen', hands: 'both', tempoFactor: KID_TEMPO, range: null, loop: false, metronome: false });
   }, []);
 
   useEffect(() => {
@@ -87,15 +94,25 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
           <Icon name="arrow-left" size={24} />
         </button>
         <span className="kid-play-title">{song.title}</span>
+        {running && (
+          <button className="btn kid-stop" onClick={() => practice.stop(false)}>
+            <Icon name="square" size={20} /> Stop
+          </button>
+        )}
       </div>
       <div className="kid-stage">
         <FallingNotes score={melody} low={low} high={high} hands="R" lookAheadSec={3.5} dark={dark} showNames noteColor={kidColor} noteLabel={kidLabel} />
         {!running && !done && (
           <div className="kid-overlay">
-            <button className="btn primary kid-big" onClick={start}>
-              <Icon name="play" size={28} /> Play
-            </button>
-            <p className="kid-hint">Or press any key on the piano</p>
+            <div className="row kid-actions">
+              <button className="btn primary kid-big" onClick={start}>
+                <Icon name="play" size={28} /> Play
+              </button>
+              <button className="btn kid-big" onClick={listen}>
+                <Icon name="volume-2" size={28} /> Listen
+              </button>
+            </div>
+            <p className="kid-hint">Or press any key on the piano to play</p>
           </div>
         )}
         {done && !running && (
@@ -111,6 +128,9 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
             <div className="row kid-actions">
               <button className="btn primary kid-big" onClick={start}>
                 <Icon name="rotate-ccw" size={24} /> Play again
+              </button>
+              <button className="btn kid-big" onClick={listen}>
+                <Icon name="volume-2" size={24} /> Listen
               </button>
               <button className="btn kid-big" onClick={back}>
                 <Icon name="list-music" size={24} /> Songs

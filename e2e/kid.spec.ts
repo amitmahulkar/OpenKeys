@@ -15,6 +15,16 @@ test('kid mode: pick a song, start it from the piano, follow the lit keys, earn 
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await page.getByRole('button', { name: /Mary Had a Little Lamb/ }).click();
   await expect(page.getByRole('button', { name: /Play/ })).toBeVisible();
+  // The same three octaves for every song: C3 to B5.
+  await expect(page.locator('.keyboard.kid .key.white')).toHaveCount(21);
+  await expect(page.locator('.keyboard.kid [data-midi="48"]')).toHaveCount(1);
+  await expect(page.locator('.keyboard.kid [data-midi="83"]')).toHaveCount(1);
+  // Listen plays the song without waiting: melody keys go down by themselves.
+  await page.getByRole('button', { name: /Listen/ }).click();
+  await expect(page.locator('.keyboard.kid .key.play-R').first()).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: /Stop/ }).click();
+  await expect(page.getByRole('button', { name: /Listen/ })).toBeVisible();
+  await page.waitForTimeout(2600); // a song that just ended waits a moment before a key restarts it
   // Any piano key starts the song.
   await page.keyboard.press('KeyJ');
   // Mary, right hand: 26 notes. Play each key when it lights up.

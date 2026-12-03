@@ -14,16 +14,11 @@ export function noteLetter(midi: number): string {
   return 'CDEFGAB'[noteLetterIndex(midi)];
 }
 
-/** Keys to show: from the C at or below the lowest note, at least 17 keys, ending past the highest. */
-export function kidKeyRange(midis: readonly number[]): { low: number; high: number } {
-  if (!midis.length) return { low: 60, high: 76 };
-  const lo = Math.min(...midis);
-  const hi = Math.max(...midis);
-  const low = lo - pitchClass(lo);
-  let high = Math.max(hi + 1, low + 16);
-  while (isBlackKey(high)) high++;
-  return { low, high };
-}
+/**
+ * Kid mode always shows the same three octaves, C3 to B5 (middle C in the middle), so the keys
+ * never move between songs.
+ */
+export const KID_KEY_RANGE = { low: 48, high: 83 } as const;
 
 /** First few melody notes of a score (a song card's "picture"). */
 export function openingNotes(score: Score, count = 5): number[] {
