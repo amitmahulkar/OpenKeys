@@ -44,8 +44,8 @@
 
 ## Music
 
-The built-in songs are public-domain compositions (Beethoven, Bach, Petzold, Satie, Pachelbel, Pierpont and
-traditional melodies) **arranged by the OpenKeys project** and released under CC0, with these exceptions:
+The built-in songs are public-domain compositions (Beethoven, Bach, Petzold, Satie, Pachelbel, Pierpont, Brahms,
+Offenbach and traditional melodies) **arranged by the OpenKeys project** and released under CC0, with these exceptions:
 
 - **Für Elise, full version** (`src/core/content/scores/fur-elise-full.musicxml`): fingered arrangement by
   Verona ([pianolessenassen.nl/bladmuziek](https://pianolessenassen.nl/bladmuziek)), published on

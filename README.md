@@ -17,6 +17,8 @@ Simply Piano and flowkey for piano ([how it compares](https://openkeys.live/alte
   stops at a missed note until you play it), *Play along*
   at 25–150 % tempo, *Follow me* (no fixed tempo: OpenKeys follows you, rubato and restarts included) and
   *Loop drill* (tempo rises 5 % after each clean pass). Hands separately or together; the app can play the other hand.
+- **Kid mode**: big keys and falling notes in one colour per note name, a picture song picker, stars and a
+  cheer, and songs started from the piano; grown-up screens are hidden. Open it from the top bar or with `?kid`.
 - **Feedback**: notes coloured in place on the sheet music (with ✓ ← → ✕ ○ ? shapes, never colour alone), red
   "ghost" noteheads showing what you actually played, a falling-notes view, results with stars, a bar-by-bar
   heatmap, your **top trouble spots** with a one-click "Practise this" loop, and pattern-level coaching such as

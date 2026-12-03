@@ -33,6 +33,8 @@ export interface SessionConfig {
   countInBars: number;
   chordWindow: number;
   confidenceThreshold: number;
+  /** Flow mode: seconds of falling notes before the first note (default FLOW_DEFAULTS.leadInSec). */
+  leadInSec?: number;
   /** Rhythm drills: any key counts; only timing is judged. */
   anyPitch?: boolean;
 }
@@ -176,6 +178,7 @@ export class PracticeSession {
         tempo: new TempoMap(this.score.tempoMap, this.config.tempoFactor),
         startBeat: start,
         ...FLOW_DEFAULTS,
+        leadInSec: this.config.leadInSec ?? FLOW_DEFAULTS.leadInSec,
         minConfidence: this.config.confidenceThreshold,
       });
       this.accompanimentBeat = -Infinity;

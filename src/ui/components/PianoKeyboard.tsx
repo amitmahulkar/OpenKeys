@@ -13,6 +13,9 @@ interface Props {
   keyHintsBase?: number | null;
   onPress?: (midi: number, velocity: number, perfMs: number) => void;
   onRelease?: (midi: number, perfMs: number) => void;
+  /** Kid mode: each key carries its note colour (`--note-color`) and a big letter. */
+  noteColor?: (midi: number) => string;
+  noteLabel?: (midi: number) => string;
 }
 
 interface KeyGeom {
@@ -51,7 +54,7 @@ function layout(low: number, high: number): KeyGeom[] {
  * (no React re-render per note). Doubles as the virtual input: pointer presses (with glide),
  * velocity from how far down the key you press.
  */
-export function PianoKeyboard({ low, high, height = 120, labels = 'c', keyHintsBase = null, onPress, onRelease }: Props) {
+export function PianoKeyboard({ low, high, height = 120, labels = 'c', keyHintsBase = null, onPress, onRelease, noteColor, noteLabel }: Props) {
   const keys = useMemo(() => layout(low, high), [low, high]);
   const ref = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<number, HTMLDivElement>());
@@ -114,7 +117,7 @@ export function PianoKeyboard({ low, high, height = 120, labels = 'c', keyHintsB
 
   return (
     <div
-      className="keyboard"
+      className={`keyboard${noteColor ? ' kid' : ''}`}
       style={{ height }}
       ref={ref}
       role="group"
@@ -138,12 +141,12 @@ export function PianoKeyboard({ low, high, height = 120, labels = 'c', keyHintsB
                 else els.current.delete(k.midi);
               }}
               className={`key ${k.black ? 'black' : 'white'}${k.midi === 60 ? ' middle-c' : ''}`}
-              style={{ left: `${k.left}%`, width: `${k.width}%` }}
+              style={{ left: `${k.left}%`, width: `${k.width}%`, ...(noteColor ? ({ '--note-color': noteColor(k.midi) } as React.CSSProperties) : {}) }}
               aria-label={midiToName(k.midi)}
             >
               <span className="klabel">
                 {hint && <span className="kbd">{hint}</span>}
-                {showName && <span>{midiToName(k.midi)}</span>}
+                {noteLabel && !k.black ? <span className="kid-letter">{noteLabel(k.midi)}</span> : showName && <span>{midiToName(k.midi)}</span>}
               </span>
             </div>
           );
