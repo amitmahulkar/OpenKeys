@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KID_KEY_RANGE, kidStars, noteLetter, openingNotes, KID_SONG_IDS } from '../src/core/kid/kid';
 import { songById } from '../src/core/content/songs';
 import { builtInScore } from '../src/core/progress/library';
+import { ledgerSteps, makeSmoother, noteShape, staffStep, stemUp } from '../src/core/kid/staff';
 import { backingNotes, chordPitchClasses, KID_BACKING, withBacking } from '../src/core/kid/backing';
 
 describe('kid mode helpers', () => {
@@ -77,5 +78,37 @@ describe('kid backing music', () => {
     expect(shape('mary', 0)).toEqual(['0:bass', '1:chord', '2:bass', '3:chord']);
     expect(shape('brahmsLullaby', 1)).toEqual(['0:bass', '1:chord', '2:chord']);
     expect(shape('rowboat', 0)).toEqual(['0:bass', '1.5:chord']);
+  });
+});
+
+describe('kid staff view', () => {
+  it('writes each length as its note', () => {
+    expect(noteShape(4)).toEqual({ filled: false, stem: false, flags: 0, dotted: false }); // whole
+    expect(noteShape(3)).toEqual({ filled: false, stem: true, flags: 0, dotted: true }); // dotted half
+    expect(noteShape(2)).toEqual({ filled: false, stem: true, flags: 0, dotted: false }); // half
+    expect(noteShape(1.5)).toEqual({ filled: true, stem: true, flags: 0, dotted: true }); // dotted quarter
+    expect(noteShape(1)).toEqual({ filled: true, stem: true, flags: 0, dotted: false }); // quarter
+    expect(noteShape(0.5)).toEqual({ filled: true, stem: true, flags: 1, dotted: false }); // eighth
+    expect(noteShape(0.25)).toEqual({ filled: true, stem: true, flags: 2, dotted: false }); // sixteenth
+    expect(stemUp(0)).toBe(true); // E4 stem up
+    expect(stemUp(4)).toBe(false); // B4 stem down
+  });
+  it('places keys on the treble staff', () => {
+    expect(staffStep(64)).toBe(0); // E4 bottom line
+    expect(staffStep(60)).toBe(-2); // middle C, first ledger line below
+    expect(staffStep(77)).toBe(8); // F5 top line
+    expect(staffStep(66)).toBe(staffStep(65)); // F♯ sits with F
+    expect(staffStep(55)).toBe(-5); // G3
+    expect(ledgerSteps(-5)).toEqual([-2, -4]);
+    expect(ledgerSteps(11)).toEqual([10]);
+    expect(ledgerSteps(4)).toEqual([]);
+  });
+
+  it('smooths a stepping clock and stops when it stops', () => {
+    const s = makeSmoother(40);
+    expect(s(1, 0)).toBe(1);
+    expect(s(1.1, 10)).toBe(1.1); // 0.01 per ms
+    expect(s(1.1, 15)).toBeCloseTo(1.15);
+    expect(s(1.1, 100)).toBeCloseTo(1.1); // stopped
   });
 });

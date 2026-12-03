@@ -4,6 +4,7 @@ import { keyboardLayout } from '../components/PianoKeyboard';
 import { midiToName } from '../../core/music';
 import { practiceLive, verdictHex } from './live';
 import { OK, canvasColors } from '../design/palette';
+import { makeSmoother } from '../../core/kid/staff';
 
 interface Props {
   score: Score;
@@ -60,10 +61,12 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
       return lo;
     };
 
+    const smooth = makeSmoother();
     const draw = () => {
       raf = requestAnimationFrame(draw);
       if (!w || !h) return;
-      const beat = practiceLive.getBeat();
+      // Kid mode: extrapolate between clock updates so the notes glide.
+      const beat = noteColor ? smooth(practiceLive.getBeat(), performance.now()) : practiceLive.getBeat();
       const spb = practiceLive.secPerBeat || 0.5;
       const visBeats = Math.max(0.5, lookAheadSec / spb);
       const hitY = h - 6;
@@ -106,17 +109,28 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
         if (n.startBeat > end) break;
         const k = geo.get(n.midi);
         if (!k) continue;
-        const yTop = yOf(n.startBeat + n.durationBeats);
-        const yBot = yOf(n.startBeat);
+        const mark = practiceLive.marks.get(n.id);
+        // Kid mode: a note still to play rests on the keys while the music waits, never sinks into them.
+        const sink = noteColor && !mark && practised(n.hand) ? Math.max(0, yOf(n.startBeat) - hitY) : 0;
+        const yTop = yOf(n.startBeat + n.durationBeats) - sink;
+        const yBot = yOf(n.startBeat) - sink;
         if (yBot < 0 || yTop > h) continue;
         const x = (k.left / 100) * w + 1;
         const bw = Math.max(3, (k.width / 100) * w - 2);
-        const mark = practiceLive.marks.get(n.id);
         let fill: string = noteColor && practised(n.hand) ? noteColor(n.midi) : n.hand === 'L' ? col.L : col.R;
         let alpha = practised(n.hand) ? 1 : 0.28;
         if (mark) {
-          fill = verdictHex(mark, dark);
+          // Kid mode: a note the music waited for still counts as right, so it shows green.
+          fill = verdictHex(noteColor && (mark === 'late' || mark === 'early') ? 'perfect' : mark, dark);
           if (mark === 'missed') alpha = 0.45;
+        }
+        // Kid mode: a glow round the bar when it is time to play it.
+        if (noteColor && !mark && practised(n.hand) && n.startBeat - beat <= 0.6) {
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = fill;
+          ctx.fillRect(x - 6, Math.max(0, yTop - 6), bw + 12, Math.min(hitY, yBot + 6) - Math.max(0, yTop - 6));
+          ctx.globalAlpha = 0.6;
+          ctx.fillRect(x - 4, hitY - 12, bw + 8, 14);
         }
         ctx.globalAlpha = alpha;
         ctx.fillStyle = fill;
@@ -125,13 +139,25 @@ export function FallingNotes({ score, low, high, hands, lookAheadSec, dark, show
           ctx.strokeStyle = OK.ink;
           ctx.strokeRect(x + 0.5, yTop + 0.5, bw - 1, Math.max(4, yBot - yTop - 1) - 1);
         }
-        if ((showNames || noteColor) && yBot - yTop > 16 && bw > 12) {
+        if (noteColor && practised(n.hand)) {
+          // Kid mode: the letter always sits inside the bar, sized to fit it.
+          const label = noteLabel ? noteLabel(n.midi) : midiToName(n.midi, false, false);
+          const bh = Math.max(4, yBot - yTop - 1);
+          const size = Math.max(9, Math.min(26, bw * (label.length > 1 ? 0.5 : 0.7), bh - 4));
           ctx.globalAlpha = 1;
-          const big = !!noteColor && bw >= 28 && yBot - yTop > 30;
-          ctx.fillStyle = fill === col.L || (noteColor && !mark) ? OK.ink : OK.white;
-          ctx.font = big ? '500 22px Inter, system-ui, sans-serif' : '500 10px Inter, system-ui, sans-serif';
+          ctx.fillStyle = mark ? OK.white : OK.ink;
+          ctx.font = `500 ${Math.round(size)}px Inter, system-ui, sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText(noteLabel ? noteLabel(n.midi) : midiToName(n.midi, false, false), x + bw / 2, yBot - (big ? 9 : 5));
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, x + bw / 2, Math.max(yTop + bh / 2, yBot - Math.min(bh / 2, size)));
+          ctx.textAlign = 'start';
+          ctx.textBaseline = 'alphabetic';
+        } else if (showNames && yBot - yTop > 16 && bw > 12) {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = fill === col.L ? OK.ink : OK.white;
+          ctx.font = '500 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(noteLabel ? noteLabel(n.midi) : midiToName(n.midi, false, false), x + bw / 2, yBot - 5);
           ctx.textAlign = 'start';
         }
         ctx.globalAlpha = 1;

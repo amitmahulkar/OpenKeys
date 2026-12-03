@@ -19,6 +19,12 @@ test('kid mode: pick a song, start it from the piano, follow the lit keys, earn 
   await expect(page.locator('.keyboard.kid .key.white')).toHaveCount(21);
   await expect(page.locator('.keyboard.kid [data-midi="48"]')).toHaveCount(1);
   await expect(page.locator('.keyboard.kid [data-midi="83"]')).toHaveCount(1);
+  // Two note views: falling notes (default) and the music staff; the rest of the test plays on the staff.
+  await expect(page.getByRole('img', { name: 'Falling notes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Music staff' }).click();
+  await expect(page.getByRole('button', { name: 'Music staff' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: 'Notes on a music staff' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Falling notes' })).toHaveCount(0);
   // Listen plays the song without waiting: melody keys go down by themselves.
   await page.getByRole('button', { name: /Listen/ }).click();
   await expect(page.locator('.keyboard.kid .key.play-R').first()).toBeVisible({ timeout: 10_000 });

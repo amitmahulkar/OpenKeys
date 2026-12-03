@@ -1646,6 +1646,24 @@ kbd {
   font-size: 24px;
   font-weight: var(--weight-medium);
 }
+/* Note view switch: two big chips at the right of the bar (before Stop). */
+.kid-view-switch {
+  margin-left: auto;
+  flex-wrap: nowrap;
+}
+.kid-view-switch button {
+  min-height: 48px;
+  font-size: 18px;
+}
+.kid-view-switch + .kid-stop {
+  margin-left: 0;
+}
+@media (max-width: 720px) {
+  .kid-view-switch button {
+    font-size: 15px;
+    padding: var(--space-sm) var(--space-md);
+  }
+}
 .kid-stage {
   flex: 1;
   display: flex;
