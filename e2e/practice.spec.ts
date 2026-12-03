@@ -69,6 +69,27 @@ test('play-along: timing, a wrong note and a missed note are graded', async ({ p
   await expect(results).toContainText('Trouble spots');
 });
 
+test('flow mode: the music waits for missed notes and grades what was played', async ({ page }) => {
+  await openOdeRH(page);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByRole('button', { name: 'Flow', exact: true }).click();
+  await page.getByRole('button', { name: /Start/ }).click();
+  // Ode to Joy RH starts E E F G (computer keys D D F G). Play each well after it lands: the
+  // music has stopped and waits, so each one still counts.
+  await page.waitForTimeout(3000);
+  for (const k of ['KeyD', 'KeyD', 'KeyF', 'KeyG']) {
+    await page.keyboard.down(k);
+    await page.waitForTimeout(40);
+    await page.keyboard.up(k);
+    await page.waitForTimeout(1200);
+  }
+  await page.getByRole('button', { name: /Stop/ }).click();
+  const results = page.getByRole('dialog', { name: 'Take results' });
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('100%');
+  await expect(results).not.toContainText('Timing');
+});
+
 test('the nav hides while a piece is open and comes back at the top edge', async ({ page }) => {
   await openOdeRH(page);
   const nav = page.locator('header.nav');

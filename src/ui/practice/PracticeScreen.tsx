@@ -27,6 +27,7 @@ import { SourceSwitch } from '../components/SourceSwitch';
 const MODES: { id: PracticeMode; label: string; hint: string }[] = [
   { id: 'listen', label: 'Listen', hint: 'Hear the piece; the cursor follows.' },
   { id: 'wait', label: 'Wait', hint: 'The music waits for the right notes. Best for learning.' },
+  { id: 'flow', label: 'Flow', hint: 'The music keeps going and stops when you miss a note, until you play it.' },
   { id: 'playalong', label: 'Play along', hint: 'Keep up with the music at your chosen tempo.' },
   { id: 'followme', label: 'Follow me', hint: 'Play at your own pace; the app follows you.' },
   { id: 'loop', label: 'Loop drill', hint: 'Repeat a passage; tempo rises with each clean pass.' },
@@ -246,7 +247,7 @@ function Practice({ score }: { score: Score }) {
         if (hasL && hasR) setHands((h) => (h === 'R' ? 'L' : h === 'L' ? 'both' : 'R'));
       } else if (e.key === '?') {
         setHelp(true);
-      } else if (e.code === 'Enter' && practice.session?.mode === 'wait') {
+      } else if (e.code === 'Enter' && (practice.session?.mode === 'wait' || practice.session?.mode === 'flow')) {
         practice.skip();
       }
     };

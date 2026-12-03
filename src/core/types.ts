@@ -153,5 +153,5 @@ export interface ScoreEvent {
   measure: number;
 }
 
-export type PracticeMode = 'listen' | 'wait' | 'playalong' | 'followme' | 'loop' | 'free';
+export type PracticeMode = 'listen' | 'wait' | 'flow' | 'playalong' | 'followme' | 'loop' | 'free';
 export type HandSelection = 'both' | 'L' | 'R';

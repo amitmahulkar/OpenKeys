@@ -43,7 +43,7 @@ export function ResultsPanel({ score, result, micMode, onClose, onRetry, onPract
       </div>
       <div className="row" style={{ gap: 28, margin: '16px 0' }}>
         <Stat label="Notes" value={pct(result.accuracy)} />
-        {result.mode !== 'wait' && <Stat label="Timing" value={pct(result.timing)} />}
+        {result.mode !== 'wait' && result.mode !== 'flow' && <Stat label="Timing" value={pct(result.timing)} />}
         {result.dynamics !== null && <Stat label={micMode ? 'Dynamics (approx.)' : 'Dynamics'} value={pct(result.dynamics)} />}
         <Stat label="Best streak" value={String(result.longestStreak)} />
         <Stat label="Tempo" value={pct(result.tempoFactor)} />

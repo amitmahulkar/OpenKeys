@@ -114,8 +114,8 @@ export function pieceMastery(mastery: Map<number, number>, measureCount: number)
 function skillContributions(score: Score, take: TakeResult): SessionRecord['skills'] {
   const twoHands = take.hands === 'both' && score.notes.some((n) => n.hand === 'L') && score.notes.some((n) => n.hand === 'R');
   const skills: NonNullable<SessionRecord['skills']> = { accuracy: take.accuracy };
-  if (take.mode !== 'wait') skills.rhythm = take.timing;
-  if (take.mode === 'wait' || take.mode === 'playalong') skills.reading = take.accuracy;
+  if (take.mode !== 'wait' && take.mode !== 'flow') skills.rhythm = take.timing;
+  if (take.mode === 'wait' || take.mode === 'flow' || take.mode === 'playalong') skills.reading = take.accuracy;
   if (take.dynamics !== null) skills.dynamics = take.dynamics;
   if (twoHands) skills.independence = (take.accuracy + take.timing) / 2;
   return skills;

@@ -70,7 +70,7 @@ export function ProgressScreen() {
                   <td>{s.mode}</td>
                   <td>{pct(s.tempoFactor)}</td>
                   <td>{pct(s.accuracy)}</td>
-                  <td>{s.mode === 'wait' ? '–' : pct(s.timing)}</td>
+                  <td>{s.mode === 'wait' || s.mode === 'flow' ? '–' : pct(s.timing)}</td>
                   <td>
                     <Stars earned={s.stars} size={16} />
                   </td>
@@ -79,7 +79,7 @@ export function ProgressScreen() {
             </tbody>
           </table>
         ) : (
-          <TrendChart points={judged.map((s) => ({ label: `${new Date(s.startedAt).toLocaleDateString()} · ${s.scoreTitle}`, a: s.accuracy, b: s.mode === 'wait' ? s.accuracy : s.timing }))} label="Note accuracy and timing per take" />
+          <TrendChart points={judged.map((s) => ({ label: `${new Date(s.startedAt).toLocaleDateString()} · ${s.scoreTitle}`, a: s.accuracy, b: s.mode === 'wait' || s.mode === 'flow' ? s.accuracy : s.timing }))} label="Note accuracy and timing per take" />
         )}
       </section>
       <section className="card" style={{ marginBottom: 20 }}>

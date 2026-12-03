@@ -39,6 +39,8 @@
   filter vibrato suppression for onset detection*, DAFx 2013).
 - Piano inharmonicity: H. Fletcher, *Normal vibration frequencies of a stiff piano string*, JASA 1964.
 - Scheduling: SM-2 (P. Woźniak) for review items.
+- Flow mode gate (late grace, stop point, early window): idea from [Pianly](https://github.com/KeerCode/Pianly)'s
+  `src/practice/practiceGate.js` (MIT). No code was copied.
 
 ## Music
 
