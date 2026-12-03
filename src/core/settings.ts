@@ -54,6 +54,8 @@ export interface Settings {
   onboarded: boolean;
   /** Kid mode: big coloured keys, a picture song picker and Flow mode; grown-up screens hidden. */
   kidMode: boolean;
+  /** Kid mode note view: bars falling onto the keys, or note heads sliding along a music staff. */
+  kidView: 'falling' | 'staff';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -92,6 +94,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restartKey: null,
   onboarded: false,
   kidMode: false,
+  kidView: 'falling',
 };
 
 /** Merges stored settings over defaults (new fields get defaults after upgrades). */

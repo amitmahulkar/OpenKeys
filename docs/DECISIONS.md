@@ -158,3 +158,11 @@ frustrating feedback**. This file records those choices and why.
     bass, chord). It replaces the song's one-note left hand in kid mode, so Flow plays it as the music
     passes (and stops with the child) and Listen plays it with the melody. Writing charts, not downloading
     arrangements, keeps every part original (CC0) and simple enough for a 5-year-old's songs.
+41. **Kid mode has two note views with a switch.** "Falling notes" (bars fall onto the keys) and "Music
+    staff" (big coloured note heads with their letter slide from right to left along a treble staff to a
+    play line, the view of popular kid piano apps), chosen with two chips at the top of the song screen and
+    remembered in settings (`kidView`). Both stop and wait with Flow, glide between clock updates (a short
+    extrapolation, `makeSmoother` in `src/core/kid/staff.ts`), put the letter inside every note and glow
+    round a note when it is time to play it. The staff starts the child on real notation without asking
+    them to read it yet: the colour and letter match the key. A note the music waited for shows green, not
+    grey, because for a child it was still right.

@@ -7,6 +7,7 @@ import type { Score } from '../../core/types';
 import { kvGet, kvSet } from '../../core/progress/db';
 import { cheerFor, KID_KEY_RANGE, kidStars } from '../../core/kid/kid';
 import { useDark, useMedia } from '../hooks';
+import { useApp } from '../store';
 import { runtime } from '../runtime';
 import { practice } from '../practice/controller';
 import { FallingNotes } from '../practice/FallingNotes';
@@ -15,6 +16,7 @@ import { InputStatus } from '../components/InputStatus';
 import { Icon } from '../components/Icon';
 import { kidColor, kidLabel, KID_STARS_KEY } from './colors';
 import { chime, cheer } from './sounds';
+import { KidStaff } from './KidStaff';
 
 /** Kid songs flow a little slower than written; Flow mode waits for missed notes anyway. */
 const KID_TEMPO = 0.8;
@@ -32,6 +34,8 @@ const RESTART_GUARD_MS = 2500;
 export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => void }) {
   const dark = useDark();
   const short = useMedia('(max-height: 620px)');
+  const view = useApp((s) => s.settings.kidView);
+  const updateSettings = useApp((s) => s.updateSettings);
   // The melody with this project's backing part as the left hand (the app plays it).
   const score = useMemo(() => withBacking(builtInScore(song, 'easy'), KID_BACKING[song.id]), [song]);
   const melody = useMemo(() => ({ ...score, notes: score.notes.filter((n) => n.hand !== 'L') }), [score]);
@@ -103,6 +107,18 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
           <Icon name="arrow-left" size={24} />
         </button>
         <span className="kid-play-title">{song.title}</span>
+        <div className="seg kid-view-switch" role="group" aria-label="How the notes move">
+          {(
+            [
+              ['falling', 'Falling notes'],
+              ['staff', 'Music staff'],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} aria-pressed={view === v} onClick={() => updateSettings({ kidView: v })}>
+              {label}
+            </button>
+          ))}
+        </div>
         {running && (
           <button className="btn kid-stop" onClick={() => practice.stop(false)}>
             <Icon name="square" size={20} /> Stop
@@ -110,7 +126,11 @@ export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => voi
         )}
       </div>
       <div className="kid-stage">
-        <FallingNotes score={melody} low={low} high={high} hands="R" lookAheadSec={LOOK_AHEAD} dark={dark} showNames noteColor={kidColor} noteLabel={kidLabel} />
+        {view === 'staff' ? (
+          <KidStaff score={melody} lookAheadSec={LOOK_AHEAD} dark={dark} />
+        ) : (
+          <FallingNotes score={melody} low={low} high={high} hands="R" lookAheadSec={LOOK_AHEAD} dark={dark} showNames noteColor={kidColor} noteLabel={kidLabel} />
+        )}
         {!running && !done && (
           <div className="kid-overlay">
             <div className="row kid-actions">
