@@ -1,6 +1,17 @@
 import { isBlackKey, pitchClass } from '../music';
 import type { Score } from '../types';
 
+/** A song in kid mode: the child plays the right hand, the app plays the left hand along. */
+export interface KidSong {
+  /** Key for the child's stars: the built-in song id, or the imported score's id. */
+  id: string;
+  title: string;
+  score: Score;
+}
+
+/** Title of the kid-mode row that lists songs a grown-up added in the Library. */
+export const KID_MY_SONGS = 'My songs';
+
 /** Built-in songs offered in kid mode, in groups from easiest. */
 export const KID_SONG_GROUPS: readonly { title: string; ids: readonly string[] }[] = [
   { title: 'Very easy', ids: ['hotCrossBuns', 'mary', 'twinkle', 'baaBaa', 'rowboat', 'londonBridge', 'jingle', 'oldMacDonald'] },
