@@ -56,6 +56,8 @@ export interface Settings {
   kidMode: boolean;
   /** Kid mode note view: bars falling onto the keys, or note heads sliding along a music staff. */
   kidView: 'falling' | 'staff';
+  /** Kid mode: the app plays its backing music (left-hand chords) along with the song. */
+  kidMusic: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -95,6 +97,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   kidMode: false,
   kidView: 'falling',
+  kidMusic: true,
 };
 
 /** Merges stored settings over defaults (new fields get defaults after upgrades). */
