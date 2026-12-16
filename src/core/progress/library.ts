@@ -96,6 +96,12 @@ export async function importedEntries(): Promise<LibraryEntry[]> {
   }));
 }
 
+/** Scores a grown-up imported, newest first. */
+export async function importedScores(): Promise<Score[]> {
+  const rows = await getDb().scores.where('builtIn').equals(0).toArray();
+  return rows.sort((a, b) => b.addedAt - a.addedAt).map((r) => r.score);
+}
+
 export async function saveImportedScore(score: Score): Promise<void> {
   const rec: StoredScore = {
     id: score.id,

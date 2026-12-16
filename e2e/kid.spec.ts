@@ -74,3 +74,30 @@ test('kid mode: pick a song, start it from the piano, follow the lit keys, earn 
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   expect(await page.evaluate(() => (globalThis as unknown as { __openkeys: OK }).__openkeys.useApp.getState().settings.kidMode)).toBe(false);
 });
+
+test('kid mode: a song imported in the Library shows under My songs and plays', async ({ page }) => {
+  type W = { __openkeys: OK };
+  const setKid = (on: boolean) => page.evaluate((v) => (globalThis as unknown as W).__openkeys.useApp.getState().updateSettings({ kidMode: v }), on);
+  await page.goto('/?kid');
+  await page.waitForFunction(() => (globalThis as unknown as W).__openkeys.useApp.getState().settingsLoaded);
+  await page.evaluate(() => (globalThis as unknown as W).__openkeys.useApp.getState().updateSettings({ inputSource: 'virtual' }));
+  // No imported songs yet: kid mode has no My songs row.
+  await expect(page.getByRole('heading', { name: 'Pick a song' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My songs' })).toHaveCount(0);
+  // A grown-up imports a two-hand ABC file in the Library.
+  await setKid(false);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Library' }).or(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' })).first().click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Import a file/ }).click();
+  const abc = 'X:1\nT:Test tune for kids\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nV:1 clef=treble\nE D C2 | E D C2 |]\nV:2 clef=bass\nC,4 | G,,2 C,2 |]\n';
+  await (await chooser).setFiles({ name: 'test-tune.abc', mimeType: 'text/plain', buffer: Buffer.from(abc) });
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  // Back in kid mode, the song is in its own row and opens like the built-in songs.
+  await setKid(true);
+  await expect(page.getByRole('heading', { name: 'My songs' })).toBeVisible();
+  await page.getByRole('button', { name: /Test tune for kids/ }).click();
+  await expect(page.locator('.kid-play-title')).toHaveText('Test tune for kids');
+  await expect(page.getByRole('button', { name: /Play/ })).toBeVisible();
+  await expect(page.locator('.keyboard.kid .key.white')).toHaveCount(21);
+});

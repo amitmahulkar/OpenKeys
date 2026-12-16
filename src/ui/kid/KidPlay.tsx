@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { BuiltInSong } from '../../core/content/songs';
-import { builtInScore } from '../../core/progress/library';
 import { TempoMap } from '../../core/score/tempo';
-import { KID_BACKING, withBacking } from '../../core/kid/backing';
 import type { Score } from '../../core/types';
 import { kvGet, kvSet } from '../../core/progress/db';
-import { cheerFor, KID_KEY_RANGE, kidStars } from '../../core/kid/kid';
+import { cheerFor, KID_KEY_RANGE, kidStars, type KidSong } from '../../core/kid/kid';
 import { useDark, useMedia } from '../hooks';
 import { useApp } from '../store';
 import { runtime } from '../runtime';
@@ -34,13 +31,13 @@ const RESTART_GUARD_MS = 2500;
  * One song in kid mode: the right hand in Flow mode, the app playing the left hand along.
  * Only the right-hand notes fall; keys and notes share one colour per note name.
  */
-export function KidPlay({ song, onBack }: { song: BuiltInSong; onBack: () => void }) {
+export function KidPlay({ song, onBack }: { song: KidSong; onBack: () => void }) {
   const dark = useDark();
   const short = useMedia('(max-height: 620px)');
   const view = useApp((s) => s.settings.kidView);
   const updateSettings = useApp((s) => s.updateSettings);
-  // The melody with this project's backing part as the left hand (the app plays it).
-  const score = useMemo(() => withBacking(builtInScore(song, 'easy'), KID_BACKING[song.id]), [song]);
+  // The melody with its left hand (built-in songs: this project's backing part); the app plays the left hand.
+  const score = song.score;
   const melody = useMemo(() => ({ ...score, notes: score.notes.filter((n) => n.hand !== 'L') }), [score]);
   const { low, high } = KID_KEY_RANGE;
   const total = useMemo(() => melody.notes.filter((n) => !n.tiedFromPrevious).length, [melody]);

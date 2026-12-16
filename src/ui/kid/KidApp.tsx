@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BUILT_IN_SONGS, type BuiltInSong } from "../../core/content/songs";
-import { builtInScore } from "../../core/progress/library";
+import { BUILT_IN_SONGS } from "../../core/content/songs";
+import { builtInScore, importedScores } from "../../core/progress/library";
 import { kvGet } from "../../core/progress/db";
-import { KID_SONG_GROUPS, openingNotes } from "../../core/kid/kid";
+import { KID_BACKING, withBacking } from "../../core/kid/backing";
+import {
+  KID_MY_SONGS,
+  KID_SONG_GROUPS,
+  openingNotes,
+  type KidSong,
+} from "../../core/kid/kid";
 import { webMidiSupported } from "../../core/input/midi/midi";
 import { getSettings, useApp } from "../store";
 import { runtime } from "../runtime";
@@ -12,12 +18,34 @@ import { KidPlay } from "./KidPlay";
 import { kidColor, kidLabel, KID_STARS_KEY } from "./colors";
 import { KID_NOTE_COLORS } from "../design/palette";
 
-const GROUPS = KID_SONG_GROUPS.map((g) => ({
+interface KidGroup {
+  title: string;
+  songs: KidSong[];
+}
+
+/** Built-in songs: the easy melody with this project's backing part as the left hand. */
+const GROUPS: KidGroup[] = KID_SONG_GROUPS.map((g) => ({
   title: g.title,
-  songs: g.ids
-    .map((id) => BUILT_IN_SONGS.find((s) => s.id === id))
-    .filter((s): s is BuiltInSong => !!s),
+  songs: g.ids.flatMap((id) => {
+    const song = BUILT_IN_SONGS.find((s) => s.id === id);
+    if (!song) return [];
+    const score = withBacking(builtInScore(song, "easy"), KID_BACKING[song.id]);
+    return [{ id: song.id, title: song.title, score }];
+  }),
 }));
+
+/** Songs a grown-up imported in the Library (kept on this device only), played as written. */
+function useMySongs(): KidSong[] {
+  const [songs, setSongs] = useState<KidSong[]>([]);
+  useEffect(() => {
+    void importedScores()
+      .then((scores) =>
+        setSongs(scores.map((score) => ({ id: score.id, title: score.title, score }))),
+      )
+      .catch(() => setSongs([]));
+  }, []);
+  return songs;
+}
 
 /**
  * Kid mode: a separate, simple shell for a young child. A picture song picker, then the song in
@@ -25,7 +53,7 @@ const GROUPS = KID_SONG_GROUPS.map((g) => ({
  * microphone, settings) is out of reach; a grown-up leaves by holding the corner button.
  */
 export function KidApp() {
-  const [song, setSong] = useState<BuiltInSong | null>(null);
+  const [song, setSong] = useState<KidSong | null>(null);
 
   // The child plays the real piano: never the microphone. Pick MIDI up if it was chosen before.
   useEffect(() => {
@@ -51,7 +79,11 @@ export function KidApp() {
   );
 }
 
-function KidSongs({ onPick }: { onPick: (s: BuiltInSong) => void }) {
+function KidSongs({ onPick }: { onPick: (s: KidSong) => void }) {
+  const mySongs = useMySongs();
+  const groups = mySongs.length
+    ? [...GROUPS, { title: KID_MY_SONGS, songs: mySongs }]
+    : GROUPS;
   const [best, setBest] = useState<Record<string, number>>({});
   useEffect(() => {
     void kvGet<Record<string, number>>(KID_STARS_KEY)
@@ -61,7 +93,7 @@ function KidSongs({ onPick }: { onPick: (s: BuiltInSong) => void }) {
   return (
     <div className="kid-songs">
       <h1 className="kid-title">Pick a song</h1>
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <section
           key={group.title}
           className="kid-group"
@@ -70,7 +102,7 @@ function KidSongs({ onPick }: { onPick: (s: BuiltInSong) => void }) {
           <h2 className="kid-group-title">{group.title}</h2>
           <div className="kid-grid">
             {group.songs.map((song) => {
-              const notes = openingNotes(builtInScore(song, "easy"));
+              const notes = openingNotes(song.score);
               const stars = best[song.id] ?? 0;
               return (
                 <button
